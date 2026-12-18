@@ -1,0 +1,10 @@
+A sheet of four 3D stickers for a phone repair shop website, made in the same world as the reference image (the chubby cobalt-blue phone mascot): premium 3D render like designer vinyl toys, smooth satin plastic with subsurface softness, crisp glossy highlights on the edges, soft key light from the upper left and a thin bright rim light along every outline so each object reads clearly against black.
+
+Layout: a 2 by 2 grid on a square canvas, one object per quadrant, each object centered in its quadrant and filling about 60% of it, with wide empty black gaps between them.  Nothing touches another object or the canvas edges.
+1. top left: a chunky fabric band-aid in warm beige, slightly bent, with the small dotted pad in the middle, lying diagonally (about 30 degrees). 
+2. top right: a chunky round stopwatch in electric cobalt blue (#2B47FF) silicone with a white face, a single short hand and a small button on top; no numbers, no text on the face. 
+3. bottom left: a puffy lightning bolt in sunflower yellow (#FEC21A), thick and inflated like a balloon toy, tilted slightly.
+4. bottom right: a chubby phone battery icon in electric cobalt blue (#2B47FF) silicone with three white rounded charge bars inside and a small nub on top, standing upright, tilted a little.
+
+No mascot, no faces, no characters, no text, no numbers, no logos. 
+BACKGROUND: pure black (#000000), perfectly even, no floor, no haze, no glow, no cast shadow, no reflection. 

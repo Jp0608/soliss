@@ -1,0 +1,47 @@
+/* Cores em papéis: trocar a paleta é trocar só estes valores.
+   Soliss: o vinho quase preto no lugar do preto (o papel continua se chamando --preto), com os cartões indo ao
+   vermelho do logo; o laranja do "ENTREGUE" das artes como cor da marca, o vermelho do S como terceiro tom e o
+   amarelo do sol. Sobre o laranja o texto é sempre escuro (branco sobre ele não chega a 3 : 1). */
+:root {
+  --preto: #1c0806;           /* o vinho quase preto: fundo das seções escuras */
+  --cartao: #110403;          /* cartões no escuro: começo do degradê */
+  --cartao-fim: #6a1711;      /* cartões no escuro: fim do degradê, o vermelho das artes */
+  --fio: #6e2c22;             /* borda de 1 px dos cartões e das pílulas no escuro */
+  --branco: #ffffff;
+  --texto: #fff3ea;           /* texto corrido sobre o escuro */
+  --apoio: #e2b8a4;           /* texto de apoio sobre o escuro */
+  --marca: #ff9d1c;           /* o laranja das artes da Soliss: seções de cor e o destaque dos títulos */
+  --marca-funda: #c8161d;     /* cartões sobre a marca: o vermelho do S do logo */
+  --marca-fio: #ffc874;       /* borda dos cartões sobre a marca */
+  --marca-escura: #b84300;    /* o laranja em texto sobre o branco ou o claro do hero (o --marca ali não dá contraste) */
+  --marca-texto: #1f0805;     /* texto sobre a marca: escuro */
+  --marca-apoio: #4d1607;     /* texto de apoio sobre a marca */
+  --tela-luz: #fff6e6;        /* a cara na tela do mascote e no cursor */
+  --tela-halo: #ffb547;       /* o halo da cara */
+  --mascote: #f1f5f6;         /* o prata da moldura do mascote, para os desenhos chapados dele (cursor) */
+  --sol: #ffc21a;             /* o sol do logo */
+
+  --display: 'Anybody Variable', 'Arial Black', sans-serif;
+  --sans: 'Outfit Variable', 'Outfit', system-ui, sans-serif;
+  --largo: 125%;              /* a largura da Anybody nos títulos (o eixo vai de 50 a 150) */
+
+  /* escala de site: 1 px de design até 1280 de largura, encolhe abaixo, nunca cresce */
+  --su: min(1px, 100vw / 1280);
+  --margem: clamp(20px, 3.4vw, 56px);
+  --topo-alto: 96px;          /* a nav fixa (a fita passa do fio de baixo dela) */
+  --folga: calc(140 * var(--su));
+  --largura: 1280px;
+  --h2: calc(60 * var(--su));
+  --corpo: 17px;
+  --raio: 25px;               /* cartões */
+  --raio-p: 14px;             /* peças pequenas (ícones, campos) */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-sai: cubic-bezier(0.4, 0, 1, 1);
+  --mola: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (max-width: 760px) {
+  /* título de seção em 2 linhas no celular: a linha mais larga das seções tem até 10,4 em */
+  :root { --h2: min(38px, calc((100vw - 40px) / 10.5)); --corpo: 16px; --folga: 96px; --raio: 22px; --topo-alto: 64px; }
+}
+

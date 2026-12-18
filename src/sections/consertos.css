@@ -1,0 +1,338 @@
+/* ---------- como funciona (os quatro passos): as abas, o palco de um cartão só e a arte própria de cada passo ----------
+   Nada aqui prende a rolagem: a pessoa escolhe o passo (motion/consertos.js). Os quatro cartões moram na mesma célula
+   da grade, então o palco tem a altura do maior e não pula ao trocar. Cada cartão tem a sua arte: polaroide no
+   laranja, folha quadriculada com carimbo, noite esmeralda com a grade dos painéis e palco violeta com letreiro. */
+.consertos { background: var(--preto); overflow: clip; }
+.consertos .titulo-2 { color: var(--branco); }
+
+/* as abas: o número grande e o nome; a escolhida acende na cor do passo. Passo já visto ganha o visto no canto */
+.passos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 900px; margin: calc(44 * var(--su)) auto 0; }
+.passo {
+  --cor: var(--marca);
+  position: relative; display: grid; justify-items: start; gap: 8px; min-height: 84px; padding: 14px 16px 16px; border-radius: 18px;
+  border: 1px solid var(--fio); background: color-mix(in srgb, var(--cartao-fim) 32%, var(--cartao)); color: var(--apoio);
+  text-align: left; overflow: hidden; -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.4s var(--ease), border-color 0.4s var(--ease), color 0.4s var(--ease), transform 0.35s var(--mola);
+}
+.passo:nth-child(1) { --cor: #ff8a1f; } .passo:nth-child(2) { --cor: #f4efe2; } .passo:nth-child(3) { --cor: #5b9bff; } .passo:nth-child(4) { --cor: #ff5a4d; }
+.passo__n { display: flex; align-items: center; gap: 8px; font: 900 24px/1 var(--display); font-stretch: var(--largo); color: var(--branco); }
+.passo__n::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--cor); }
+.passo__nome { font: 600 15px/1.1 var(--sans); }
+.passo__fio { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--cor); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.7s var(--ease); }
+.passo.is-ativo { background: var(--marca); border-color: var(--marca); color: var(--marca-texto); transform: translateY(-3px); }
+.passo.is-ativo .passo__n { color: var(--marca-texto); }
+.passo.is-ativo .passo__n::before { background: var(--marca-texto); }
+.passo.is-ativo .passo__fio { background: var(--marca-texto); transform: scaleX(1); }
+/* o visto: aparece com mola quando o passo já foi aberto */
+.passo::after {
+  content: ''; position: absolute; right: 12px; top: 12px; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--marca) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4 8-9' fill='none' stroke='%2306120b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 15px no-repeat;
+  transform: scale(0); transition: transform 0.5s var(--mola);
+}
+.passo.is-visto::after { transform: scale(1); }
+.passo.is-ativo::after { background-color: var(--preto); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4 8-9' fill='none' stroke='%2330d53d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+@media (hover: hover) { html:not(.rolando) .passo:not(.is-ativo):hover { border-color: color-mix(in srgb, var(--branco) 45%, transparent); color: var(--branco); } }
+.passo:active { transform: scale(0.97); }
+
+/* o palco: um cartão por vez, todos na mesma célula; o JS anima a troca (só transformação e opacidade) */
+.casos { position: relative; display: grid; margin-top: calc(34 * var(--su)); touch-action: pan-y; }
+.casos.is-arrastando { cursor: grabbing; user-select: none; }
+.js .caso { grid-area: 1 / 1; }
+.js .caso:not(.is-ativo) { visibility: hidden; opacity: 0; }
+html:not(.js) .casos { gap: 24px; }
+.caso { display: grid; min-width: 0; will-change: transform, opacity; }
+.caso__cartao {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 50%); align-items: center;
+  gap: calc(52 * var(--su)); padding: calc(48 * var(--su)) calc(52 * var(--su)); border-radius: calc(var(--raio) + 8px);
+  overflow: hidden; isolation: isolate;
+}
+.caso__texto { position: relative; z-index: 1; display: grid; justify-items: start; gap: 14px; }
+.caso__rotulo { font: 700 13px/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; }
+.caso__titulo { font: 900 calc(46 * var(--su))/1 var(--display); font-stretch: var(--largo); text-transform: uppercase; }
+.caso__titulo em, .caso__titulo mark { font-style: normal; color: inherit; }
+.caso__resumo { max-width: 30em; font-size: 17px; line-height: 1.5; }
+.caso__dados { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.caso__dados li { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px 0 11px; border-radius: 100px; font: 500 14px/1 var(--sans); border: 1px solid transparent; }
+.caso__dados .icone { width: 17px; height: 17px; }
+.caso__botao { margin-top: 8px; }
+.caso__arte { position: relative; z-index: 1; }
+/* o número gigante de cada passo, de fundo */
+.caso__numero { position: absolute; z-index: 0; font: 900 calc(330 * var(--su))/0.8 var(--display); font-stretch: var(--largo); letter-spacing: -0.04em; color: transparent; pointer-events: none; }
+
+/* 1 · a conta: polaroide presa com fita, num laranja de sol nascendo */
+.caso--conta .caso__cartao { background: radial-gradient(120% 140% at 88% 0%, #ffc07a 0%, #ff8a1f 42%, #e2600a 100%); color: var(--preto); }
+.caso--conta .caso__numero { left: -0.04em; bottom: -0.12em; -webkit-text-stroke: 2px rgb(7 19 13 / 0.16); }
+.caso--conta .caso__rotulo { color: rgb(7 19 13 / 0.72); }
+.caso--conta .caso__titulo em { font: 400 italic 1.22em/0.8 'Instrument Serif', Georgia, serif; text-transform: none; letter-spacing: 0; }
+.caso--conta .caso__resumo { color: #3a1b04; }
+.caso--conta .caso__dados li { background: rgb(255 255 255 / 0.32); border-color: rgb(7 19 13 / 0.16); color: var(--preto); }
+.caso--conta .caso__botao { background: var(--preto); color: var(--branco); }
+.caso--conta .caso__arte { padding: 14px 14px 62px; border-radius: 6px; background: #fffdf6; box-shadow: 0 34px 60px -30px rgb(70 22 0 / 0.75); transform: rotate(-3.5deg); }
+.caso--conta .caso__foto { border-radius: 3px; }
+.caso__fita { position: absolute; left: 50%; top: -16px; z-index: 3; width: 124px; height: 32px; margin-left: -62px; background: rgb(255 248 225 / 0.72); box-shadow: 0 2px 6px rgb(0 0 0 / 0.08); transform: rotate(5deg); }
+.caso__legenda { position: absolute; left: 0; right: 0; bottom: 16px; text-align: center; font: 400 italic 30px/1 'Instrument Serif', Georgia, serif; color: #24211b; }
+
+/* 2 · o orçamento: folha quadriculada, marca-texto e carimbo */
+.caso--orcamento .caso__cartao {
+  grid-template-columns: minmax(0, 50%) minmax(0, 1fr); color: var(--preto); background-color: #f4efe2;
+  background-image: linear-gradient(rgb(16 90 44 / 0.09) 1px, transparent 1px), linear-gradient(90deg, rgb(16 90 44 / 0.09) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+.caso--orcamento .caso__numero { right: 0.02em; top: -0.06em; -webkit-text-stroke: 2px rgb(16 90 44 / 0.14); }
+.caso--orcamento .caso__arte { order: -1; padding: 10px; border: 1.5px solid var(--preto); border-radius: 4px; background: #fff; box-shadow: 10px 10px 0 rgb(7 19 13 / 0.9); }
+.caso--orcamento .caso__arte::before, .caso--orcamento .caso__arte::after { content: ''; position: absolute; width: 22px; height: 22px; border: 0 solid var(--preto); }
+.caso--orcamento .caso__arte::before { left: -14px; top: -14px; border-width: 2px 0 0 2px; }
+.caso--orcamento .caso__arte::after { right: -24px; bottom: -24px; border-width: 0 2px 2px 0; }
+.caso--orcamento .caso__foto { border-radius: 2px; }
+.caso--orcamento .caso__rotulo { font: 600 13px/1 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; letter-spacing: 0.12em; color: var(--marca-escura); }
+.caso--orcamento .caso__titulo mark { padding: 0 0.06em; background: linear-gradient(transparent 52%, var(--marca) 52% 94%, transparent 94%); }
+.caso--orcamento .caso__resumo { color: #39443d; }
+.caso--orcamento .caso__dados li { border: 1px dashed rgb(7 19 13 / 0.4); color: var(--preto); }
+.caso--orcamento .caso__dados .icone { color: var(--marca-escura); }
+.caso--orcamento .caso__botao { background: var(--preto); color: var(--branco); }
+.caso__carimbo {
+  position: absolute; right: -26px; top: -30px; z-index: 3; display: grid; place-items: center; width: 122px; height: 122px; border-radius: 50%;
+  border: 4px double var(--marca-escura); background: rgb(244 239 226 / 0.9); color: var(--marca-escura);
+  font: 900 13px/1.05 var(--display); font-stretch: var(--largo); text-transform: uppercase; text-align: center; transform: rotate(-14deg);
+}
+
+/* 3 · a instalação: a noite esmeralda, a grade dos painéis no chão e a foto num paralelogramo */
+.caso--instalacao .caso__cartao { grid-template-columns: minmax(0, 1fr) minmax(0, 54%); background: radial-gradient(90% 130% at 100% 0%, #1d4fa8 0%, #0b1f4a 46%, #040a1c 100%); color: var(--branco); }
+.caso--instalacao .caso__cartao::before {
+  content: ''; position: absolute; z-index: -1; left: -10%; bottom: -36%; width: 80%; height: 90%; opacity: 0.8;
+  background-image: linear-gradient(rgb(255 194 26 / 0.22) 1.5px, transparent 1.5px), linear-gradient(90deg, rgb(255 194 26 / 0.22) 1.5px, transparent 1.5px);
+  background-size: 46px 30px; transform: perspective(520px) rotateX(60deg) skewX(-16deg); transform-origin: 50% 100%;
+}
+.caso--instalacao .caso__numero { left: -0.03em; top: -0.1em; -webkit-text-stroke: 1.5px rgb(255 194 26 / 0.3); }
+.caso--instalacao .caso__rotulo { color: var(--sol); }
+.caso--instalacao .caso__titulo em { color: var(--sol); }
+.caso--instalacao .caso__resumo { color: #dbe6ff; }
+.caso--instalacao .caso__dados li { background: rgb(0 0 0 / 0.32); border-color: rgb(255 194 26 / 0.35); color: #eef3ff; }
+.caso--instalacao .caso__dados .icone { color: var(--sol); }
+.caso--instalacao .caso__botao { background: var(--sol); color: #0b1f4a; }
+.caso--instalacao .caso__foto { border-radius: 0; clip-path: polygon(7% 0, 100% 0, 93% 100%, 0 100%); }
+.caso--instalacao .caso__troca { left: 9%; }
+
+/* 4 · os créditos: palco violeta, moldura em degradê, moedas e o letreiro correndo no pé */
+.caso--creditos .caso__cartao { grid-template-columns: minmax(0, 50%) minmax(0, 1fr); padding-bottom: calc(48 * var(--su) + 60px); background: linear-gradient(140deg, #4a0608 0%, #8e0f14 55%, #c8161d 100%); color: var(--branco); }
+.caso--creditos .caso__numero { right: 0.02em; top: -0.08em; -webkit-text-stroke: 1.5px rgb(255 197 49 / 0.3); }
+.caso--creditos .caso__arte { order: -1; padding: 7px; border-radius: 24px; background: linear-gradient(135deg, #fff1a8, var(--sol) 40%, var(--marca)); box-shadow: 0 30px 70px -30px rgb(255 120 60 / 0.7); }
+.caso--creditos .caso__foto { border-radius: 17px; }
+.caso--creditos .caso__rotulo { color: #ffc531; }
+.caso--creditos .caso__titulo em { color: #ffe27a; }
+.caso--creditos .caso__resumo { color: #ffd9d0; }
+.caso--creditos .caso__dados li { background: rgb(255 255 255 / 0.08); border-color: rgb(255 255 255 / 0.18); color: var(--branco); }
+.caso--creditos .caso__dados .icone { color: #ffc531; }
+.caso--creditos .caso__botao { background: #ffc531; color: #4a0608; }
+.caso__moedas { position: absolute; right: -16px; top: -22px; z-index: 3; width: 92px; height: 70px; }
+.caso__moedas i { position: absolute; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff2b0, #ffc531 45%, #d99000); box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.35); }
+.caso__moedas i:nth-child(1) { left: 0; top: 30px; } .caso__moedas i:nth-child(2) { left: 30px; top: 6px; width: 40px; height: 40px; } .caso__moedas i:nth-child(3) { left: 62px; top: 34px; width: 28px; height: 28px; }
+.caso__letreiro { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: 56px; overflow: hidden; display: flex; align-items: center; background: #ffc531; color: #4a0608; }
+.caso__letreiro i { display: flex; flex: none; font: 900 19px/1 var(--display); font-stretch: var(--largo); font-style: normal; text-transform: uppercase; white-space: nowrap; animation: letreiro 22s linear infinite; animation-play-state: paused; }
+.caso__letreiro span { padding-right: 1.4em; }
+.consertos.is-perto .caso--creditos.is-ativo .caso__letreiro i { animation-play-state: running; }
+@keyframes letreiro { to { transform: translate3d(-50%, 0, 0); } }
+
+/* as setas e a conta embaixo do palco */
+.casos__nav { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 24px; }
+.casos__seta {
+  display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--fio); color: var(--branco);
+  transition: background-color 0.35s var(--ease), border-color 0.35s var(--ease), transform 0.3s var(--mola); -webkit-tap-highlight-color: transparent;
+}
+.casos__seta svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.casos__seta--ant svg { transform: scaleX(-1); }
+@media (hover: hover) { html:not(.rolando) .casos__seta:hover { background: var(--marca); border-color: var(--marca); color: var(--marca-texto); } }
+.casos__seta:active { transform: scale(0.92); }
+.casos__conta { font: 500 15px/1.3 var(--sans); color: var(--apoio); text-align: center; }
+.casos__conta b { font-weight: 800; color: var(--branco); }
+
+/* o prêmio: com os quatro passos vistos, a faixa chama para o primeiro passo de verdade */
+.casos__premio {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px; max-width: 900px; margin: 22px auto 0; padding: 16px 16px 16px 24px;
+  border-radius: 100px; background: var(--marca); color: var(--marca-texto);
+  display: none;
+}
+/* só ocupa lugar quando chega: entra com mola (a animação roda quando o display muda) */
+.casos__premio.is-on { display: flex; animation: premioEntra 0.8s var(--mola) both; }
+@keyframes premioEntra { from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.94); } }
+.reduzido .casos__premio.is-on { animation: none; }
+.casos__premio p { font: 600 16px/1.3 var(--sans); }
+.casos__premio b { font: 900 18px/1 var(--display); font-stretch: var(--largo); text-transform: uppercase; }
+.casos__premio .botao { flex: none; background: var(--preto); color: var(--branco); }
+html:not(.js) .casos__premio { display: none; }
+
+/* a foto: 3 × 2, canto arredondado; os ladrilhos ficam por cima da imagem de base */
+.caso__foto { position: relative; aspect-ratio: 3 / 2; border-radius: 16px; overflow: hidden; background: #000; isolation: isolate; }
+.caso__img { width: 100%; height: 100%; object-fit: cover; }
+/* os ladrilhos só existem durante a virada (motion/consertos.js): parados, deixariam as juntas à vista */
+.ladrilhos { position: absolute; inset: 0; z-index: 1; display: none; }
+.ladrilhos.is-virando { display: block; }
+.ladrilho { position: absolute; left: 0; top: 0; background-repeat: no-repeat; backface-visibility: hidden; -webkit-backface-visibility: hidden; will-change: transform; }
+.ladrilho::after { content: ''; position: absolute; inset: 0; background: #000; opacity: var(--s, 0); }
+
+/* ---------- a camada viva: por cima do segundo lado de cada foto, parada, algo se mexe (só transformação e opacidade) ----------
+   Só aparece com o lado dela à mostra e fora da virada (.is-vivo, motion/consertos.js) e só anda com a foto na tela
+   (.is-vista). Os lugares são frações da imagem: os pontos que o fonte/render/casa.mjs imprime ao renderizar. */
+.caso__vivo { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.4s var(--ease), visibility 0s 0.4s; }
+.caso__foto.is-vivo .caso__vivo { opacity: 1; visibility: visible; transition-delay: 0s; }
+.caso__foto:not(.is-vivo.is-vista) .caso__vivo * { animation-play-state: paused; }
+
+/* a conta: o clarão da foto na tela do celular (recortado nos quatro cantos da tela) e dois anéis que saem do balão
+   enviado (o meio dele em 66,85% × 25,68% da imagem), um atrás do outro */
+.vivo-conta { --ciclo: 3.4s; }
+.vivo-conta__tela { position: absolute; inset: 0; clip-path: polygon(48.04% 42.95%, 60.96% 43.5%, 59.96% 85.98%, 46.97% 84.82%); }
+.vivo-conta__tela i { position: absolute; inset: 0; background: var(--branco); opacity: 0; animation: conta-clarao var(--ciclo) linear infinite; }
+@keyframes conta-clarao {
+  0%, 4% { opacity: 0; }
+  8% { opacity: 0.82; animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+  26%, 100% { opacity: 0; }
+}
+.vivo-conta__anel {
+  position: absolute; left: 66.85%; top: 25.68%; width: 13%; aspect-ratio: 1; margin: -6.5% 0 0 -6.5%; border-radius: 50%;
+  border: 2px solid var(--branco); opacity: 0; animation: conta-anel var(--ciclo) cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+}
+.vivo-conta__anel--b { animation-delay: 0.42s; }
+@keyframes conta-anel {
+  0%, 24% { opacity: 0; transform: scale(0.55); }
+  30% { opacity: 0.9; transform: scale(0.7); }
+  72%, 100% { opacity: 0; transform: scale(1.75); }
+}
+
+/* o orçamento: um brilho que atravessa a folha do orçamento (recortado nos quatro cantos dela) e o selo de visto, que
+   pulsa (o meio dele em 68,58% × 65,83% da imagem; o selo tem 10% da largura) */
+.vivo-orcamento { --ciclo: 3.2s; }
+.vivo-orcamento__folha { position: absolute; inset: 0; clip-path: polygon(47.19% 16.03%, 76.83% 17.01%, 74.61% 78.25%, 45.61% 74.72%); }
+.vivo-orcamento__folha i {
+  position: absolute; left: 36%; top: 12%; width: 7%; height: 70%; opacity: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.7), transparent);
+  animation: orcamento-varre calc(var(--ciclo) * 1.5) cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes orcamento-varre {
+  0% { transform: translate3d(0, 0, 0) skewX(-14deg); opacity: 0; }
+  8% { opacity: 1; }
+  38% { transform: translate3d(640%, 0, 0) skewX(-14deg); opacity: 1; }
+  44%, 100% { transform: translate3d(640%, 0, 0) skewX(-14deg); opacity: 0; }
+}
+.vivo-orcamento__anel {
+  position: absolute; left: 68.58%; top: 65.83%; width: 10%; aspect-ratio: 1; margin: -5% 0 0 -5%; border-radius: 50%;
+  border: 2px solid var(--branco); opacity: 0; animation: selo-pulsa var(--ciclo) cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+}
+
+/* a instalação: um brilho que atravessa o vidro, recortado no desenho dos dez painéis */
+.vivo-instalacao { clip-path: polygon(37.22% 32.78%, 56.95% 37.47%, 51.27% 54.66%, 31.29% 48.27%); }
+.vivo-instalacao i {
+  position: absolute; left: 22%; top: 24%; width: 9%; height: 40%; opacity: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.62), transparent);
+  animation: vivo-varre 4.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes vivo-varre {
+  0% { transform: translate3d(0, 0, 0) skewX(-19deg); opacity: 0; }
+  8% { opacity: 1; }
+  40% { transform: translate3d(440%, 0, 0) skewX(-19deg); opacity: 1; }
+  46%, 100% { transform: translate3d(440%, 0, 0) skewX(-19deg); opacity: 0; }
+}
+
+/* os créditos: as moedas saem da moeda do "+" (78,46% × 26,48% da imagem) e caem no topo das pilhas (a alta em
+   76,39% × 55,55%; a baixa em 78,4% × 68,23%); a moeda tem 7,7% da largura. Cada moeda mora numa caixa da altura da
+   queda: a caixa desce 100% de si mesma e a moeda, presa no alto dela, chega à pilha. */
+.vivo-creditos { --ciclo: 2.7s; }
+.vivo-creditos__cai {
+  position: absolute; left: 74.61%; top: 26.48%; width: 7.7%; height: 29.07%; --dx: -27%;
+  opacity: 0; animation: moeda-cai var(--ciclo) linear infinite;
+}
+.vivo-creditos__cai--b { height: 41.75%; --dx: -1%; animation-delay: calc(var(--ciclo) / 3); }
+.vivo-creditos__cai--c { animation-delay: calc(var(--ciclo) * 2 / 3); }
+.vivo-creditos .moeda { position: absolute; left: 0; top: 0; width: 100%; height: auto; margin-top: -50%; animation: moeda-gira var(--ciclo) linear infinite; animation-delay: inherit; }
+@keyframes moeda-cai {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.42); }
+  9% { opacity: 1; }
+  58% { transform: translate3d(var(--dx), 100%, 0); opacity: 1; }
+  64%, 100% { transform: translate3d(var(--dx), 100%, 0); opacity: 0; }
+}
+@keyframes moeda-gira {
+  0% { transform: rotateX(0deg) scale(0.72); animation-timing-function: cubic-bezier(0.4, 0, 0.8, 0.5); }
+  58%, 100% { transform: rotateX(77deg) scale(1); }
+}
+/* o clarão no topo da pilha quando a moeda chega */
+.vivo-creditos__brilho {
+  position: absolute; left: 76.39%; top: 55.55%; width: 9.6%; aspect-ratio: 1 / 0.36; margin: -1.73% 0 0 -4.8%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.95), rgb(255 236 160 / 0.5) 55%, transparent);
+  opacity: 0; animation: moeda-brilha var(--ciclo) linear infinite;
+}
+.vivo-creditos__brilho--b { left: 78.4%; top: 68.23%; animation-delay: calc(var(--ciclo) / 3); }
+.vivo-creditos__brilho--c { animation-delay: calc(var(--ciclo) * 2 / 3); }
+@keyframes moeda-brilha {
+  0%, 55% { opacity: 0; transform: scale(0.5); }
+  61% { opacity: 1; transform: scale(1); }
+  76%, 100% { opacity: 0; transform: scale(1.35); }
+}
+/* o "+" que sobe de cada moeda que chega */
+.vivo-creditos__mais {
+  position: absolute; left: 76.39%; top: 55.55%; width: 4.4%; margin: -2.2% 0 0 -2.2%; color: #fff6d0;
+  opacity: 0; animation: mais-sobe var(--ciclo) linear infinite;
+}
+.vivo-creditos__mais svg { width: 100%; height: auto; }
+.vivo-creditos__mais--b { left: 78.4%; top: 68.23%; animation-delay: calc(var(--ciclo) / 3); }
+.vivo-creditos__mais--c { animation-delay: calc(var(--ciclo) * 2 / 3); }
+@keyframes mais-sobe {
+  0%, 57% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.4); }
+  66% { opacity: 1; transform: translate3d(0, -130%, 0) scale(1.15); animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+  84% { opacity: 1; }
+  96%, 100% { opacity: 0; transform: translate3d(0, -290%, 0) scale(0.95); }
+}
+/* o selo do crédito na conta pulsa */
+.vivo-creditos__anel {
+  position: absolute; left: 62.49%; top: 56.73%; width: 7.4%; aspect-ratio: 1; margin: -3.7% 0 0 -3.7%; border-radius: 50%;
+  border: 2px solid #7df0ae; opacity: 0; animation: selo-pulsa var(--ciclo) cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+}
+@keyframes selo-pulsa { 0% { opacity: 0.85; transform: scale(0.95); } 70%, 100% { opacity: 0; transform: scale(1.9); } }
+
+/* antes / depois: o botão duplo no canto de baixo da foto */
+.caso__troca {
+  position: absolute; left: 12px; bottom: 12px; z-index: 2; display: flex; padding: 4px; border-radius: 100px;
+  background: rgba(5, 5, 7, 0.78); border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.caso__troca button {
+  height: 34px; padding: 0 15px; border-radius: 100px; font: 600 13px/1 var(--sans); color: var(--branco);
+  transition: background-color 0.3s var(--ease), color 0.3s var(--ease), transform 0.3s var(--mola);
+}
+.caso__troca button[aria-pressed='true'] { background: var(--branco); color: var(--preto); }
+@media (hover: hover) { html:not(.rolando) .caso__troca button[aria-pressed='false']:hover { background: rgba(255, 255, 255, 0.14); } }
+.caso__troca button:focus-visible { outline-color: var(--branco); outline-offset: 2px; }
+.caso__troca button:active { transform: scale(0.94); }
+/* no toque, alvo de 40 px */
+@media (pointer: coarse) { .caso__troca button { height: 40px; padding: 0 16px; } }
+
+@media (max-width: 900px) {
+  .caso__cartao, .caso--orcamento .caso__cartao, .caso--instalacao .caso__cartao, .caso--creditos .caso__cartao { grid-template-columns: 1fr; align-content: start; gap: 26px; padding: 26px 18px 24px; }
+  .caso--creditos .caso__cartao { padding-bottom: 80px; }
+  .caso__arte { order: -1; }
+  .caso--conta .caso__arte { margin: 14px 8px 0; transform: rotate(-2.4deg); }
+  .caso--orcamento .caso__arte { margin: 12px 18px 0 10px; }
+  .caso--creditos .caso__arte { margin-top: 10px; }
+  .caso__numero { font-size: 210px; }
+  .caso--conta .caso__numero { top: auto; bottom: -0.1em; left: auto; right: -0.04em; }
+}
+@media (max-width: 760px) {
+  .passos { gap: 6px; margin-top: 28px; }
+  .passo { min-height: 70px; padding: 11px 9px 12px; border-radius: 14px; gap: 6px; }
+  .passo__n { font-size: 17px; gap: 5px; }
+  .passo__n::before { width: 7px; height: 7px; }
+  .passo__nome { font-size: 12px; }
+  .passo::after { right: 6px; top: 6px; width: 17px; height: 17px; background-size: 12px; }
+  .casos { margin-top: 20px; }
+  .caso__titulo { font-size: 29px; }
+  .caso__resumo { font-size: 15px; }
+  .caso__dados li { height: 32px; font-size: 13px; }
+  .caso__legenda { font-size: 24px; bottom: 13px; }
+  .caso--conta .caso__arte { padding: 10px 10px 48px; }
+  .caso__carimbo { width: 92px; height: 92px; right: -16px; top: -26px; font-size: 10.5px; }
+  .caso__letreiro { height: 46px; }
+  .caso__letreiro i { font-size: 15px; }
+  .caso__moedas { transform: scale(0.8); right: -10px; }
+  .casos__nav { gap: 12px; margin-top: 18px; }
+  .casos__seta { width: 48px; height: 48px; }
+  .casos__dica { display: none; }
+  .casos__premio.is-on { flex-direction: column; align-items: stretch; text-align: center; border-radius: 26px; padding: 18px; }
+  .casos__premio .botao { width: 100%; }
+}

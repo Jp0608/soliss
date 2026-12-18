@@ -1,0 +1,47 @@
+    <!-- capítulo 1, o susto do mês: a seção que prende a rolagem e conta a história em quatro frases. Presos à rolagem
+         só a forma (a conta de luz em HTML, as barras do consumo, o sol que nasce, o céu que esquenta); as frases entram
+         por marco (motion/susto.js). Nada aqui tem valor, cifra ou porcentagem: as barras e o total são desenho. Sem JS
+         ou com movimento reduzido, a seção fica solta, com as quatro frases em fila e a conta no estado final. -->
+    <section class="susto" id="susto" aria-labelledby="susto-titulo" data-nav="escuro">
+      <div class="susto__palco">
+        <i class="susto__ceu" aria-hidden="true"></i>
+        <div class="susto__texto">
+          <p class="capitulo"><span>Capítulo 1</span> O susto do mês</p>
+          <h2 class="sr" id="susto-titulo">O susto do mês</h2>
+          <div class="susto__frases" data-frases>
+            <p class="susto__frase"><span class="linha"><span>Todo mês</span></span><span class="linha"><span>ela <em>chega</em>.</span></span></p>
+            <p class="susto__frase"><span class="linha"><span>E leva um</span></span><span class="linha"><span><em>pedaço</em> do que</span></span><span class="linha"><span>é seu.</span></span></p>
+            <p class="susto__frase"><span class="linha"><span>Enquanto isso,</span></span><span class="linha"><span>o <em>sol</em> bate no</span></span><span class="linha"><span>seu telhado.</span></span><span class="linha"><span><small>De graça, todo dia.</small></span></span></p>
+            <p class="susto__frase"><span class="linha"><span>E se o sol</span></span><span class="linha"><span>ajudasse a</span></span><span class="linha"><span><em>pagar a conta</em>?</span></span></p>
+          </div>
+          <div class="susto__fim" data-susto-fim>
+            <a class="botao botao--marca botao--grande" href="#consertos">Ver como funciona<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v13m-6-5 6 6 6-6"/></svg></a>
+          </div>
+          <ol class="susto__pontos" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+        </div>
+
+        <div class="susto__arte" aria-hidden="true">
+          <i class="susto__sol"></i>
+          <div class="susto__conta" data-conta>
+            <div class="susto__topo">
+              <span class="susto__raio"><svg viewBox="0 0 24 24"><use href="#i-raio"/></svg></span>
+              <span class="susto__nome">Conta de<br>energia</span>
+              <span class="susto__linhas"><i></i><i></i><i></i></span>
+            </div>
+            <p class="susto__legenda">Consumo do mês</p>
+            <div class="susto__barras">
+              <span style="--h:.52"><i></i><i></i></span><span style="--h:.64"><i></i><i></i></span><span style="--h:.58"><i></i><i></i></span><span style="--h:.76"><i></i><i></i></span>
+              <span style="--h:.7"><i></i><i></i></span><span style="--h:.86"><i></i><i></i></span><span style="--h:.8"><i></i><i></i></span><span style="--h:1"><i></i><i></i></span>
+            </div>
+            <div class="susto__total">
+              <span>Total a pagar</span>
+              <b><em>R$</em><i class="susto__valor"><i></i><i></i></i></b>
+            </div>
+            <i class="susto__barcode"></i>
+            <span class="susto__carimbo" data-carimbo>Chegou</span>
+          </div>
+          <span class="susto__selo" data-selo><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg>Energia<br>do sol</span>
+          <span class="susto__moedas" data-moedas><i></i><i></i><i></i><i></i></span>
+        </div>
+      </div>
+    </section>

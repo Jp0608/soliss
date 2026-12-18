@@ -1,0 +1,93 @@
+    <!-- hero: claro (off-white e bege, com o sol), o título em duas linhas com "muito menor" em serifa (a frase é de um
+         post da Soliss), e a casa de dois andares com os painéis no telhado como peça principal. A casa não é uma imagem
+         parada: o motion/casa.js desenha ela em WebGL por cima do <img>. Em volta, quatro peças de interface que flutuam
+         cada uma no seu tempo (motion/hero.js), só com frase que a Soliss publicou (o "até 95%" é a frase dela, com a
+         fonte escrita na peça): nada de prazo, parcela ou preço. O palco fica preso: o texto sobe com a rolagem e depois
+         a cena inteira (.hero__cena) vira o cartão da casa no começo das frases (motion/passagem.js). -->
+    <section class="hero" id="topo" data-hero data-nav="transparente">
+      <div class="hero__palco" data-palco>
+        <div class="hero__cena" data-cena>
+          <!-- o céu: o clarão do sol, os raios que giram devagar, a luz que segue o mouse e o grão -->
+          <div class="hero__ceu" aria-hidden="true" data-abre-ceu>
+            <span class="hero__sol"></span>
+            <span class="hero__raios"></span>
+            <span class="hero__luz"></span>
+            <span class="hero__grao"></span>
+          </div>
+
+          <div class="hero__miolo" data-hero-texto>
+            <p class="hero__selo" data-abre-selo><span class="hero__selo-sol" aria-hidden="true"></span>Engenharia &amp; Projetos · Serra-ES</p>
+            <h1 class="hero__titulo" aria-label="Sua conta de luz pode ser muito menor" data-abre-titulo>
+              <span class="hero__linha" aria-hidden="true"><span class="palavra"><span>Sua</span></span> <span class="palavra"><span>conta</span></span> <span class="palavra"><span>de</span></span> <span class="palavra"><span>luz</span></span></span>
+              <span class="hero__linha" aria-hidden="true"><span class="palavra"><span>pode</span></span> <span class="palavra"><span>ser</span></span> <span class="palavra hero__serifa"><span>muito</span></span> <span class="palavra hero__serifa"><span>menor</span></span></span>
+            </h1>
+            <p class="hero__sub" data-abre-sub>Energia solar e projetos elétricos na Grande Vitória. Mande sua conta de luz no WhatsApp e receba o orçamento, sem compromisso.</p>
+            <div class="hero__acoes" data-abre-acoes>
+              <a class="botao botao--cheio botao--grande hero__zap" href="https://wa.me/5527997951244?text=Oi%2C%20Soliss!%20Quero%20um%20or%C3%A7amento%20de%20energia%20solar." target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-zap"/></svg>Orçamento no zap</a>
+              <a class="botao botao--vazado botao--grande" href="#consertos">Como funciona</a>
+            </div>
+          </div>
+          <!-- o fundo do topo: o texto passa por baixo dela; é da cena e vira cartão com ela -->
+          <div class="hero__faixa" aria-hidden="true"></div>
+
+          <!-- a casa: a peça que a passagem leva até o cartão. As peças de interface ficam presas na caixa dela -->
+          <figure class="hero__casa" data-mascote data-casa>
+            <div class="casa__corpo" data-abre-casa>
+              <span class="casa__chao" aria-hidden="true"></span>
+              <img class="casa__foto" src="/media/casa-hero.webp" srcset="/media/casa-hero-900.webp 900w, /media/casa-hero.webp 1840w" sizes="(max-width: 760px) 118vw, 60vw" width="1840" height="1128" alt="Uma casa moderna de dois andares com painéis solares no telhado, as janelas acesas e um jardim na frente" fetchpriority="high">
+              <canvas class="casa__tela" data-casa-tela aria-hidden="true"></canvas>
+              <span class="casa__pulso" aria-hidden="true"></span>
+            </div>
+
+            <!-- as peças de interface: uma caixa só (some inteira quando a cena fecha), cada peça com a sua profundidade -->
+            <div class="hero__huds" data-huds>
+            <div class="hud hud--vida" data-hud="vida" data-prof="1.5">
+              <div class="hud__par"><div class="hud__boia"><div class="hud__cartao">
+                <svg class="hud__anel" viewBox="0 0 64 64" aria-hidden="true">
+                  <circle class="hud__anel-fundo" cx="32" cy="32" r="27"/>
+                  <circle class="hud__anel-luz" cx="32" cy="32" r="27" pathLength="100" data-hud-anel/>
+                </svg>
+                <p class="hud__numero" aria-hidden="true"><span data-hud-conta="95">95</span><i>%</i></p>
+                <p class="hud__texto">“Reduza a conta de luz<br>em <b>até 95%</b>”, diz a Soliss</p>
+              </div></div></div>
+            </div>
+
+            <div class="hud hud--conta" data-hud="conta" data-prof="0.8">
+              <div class="hud__par"><div class="hud__boia"><div class="hud__cartao">
+                <p class="hud__rotulo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Conta de luz</p>
+                <div class="hud__barras" aria-hidden="true" data-hud-barras>
+                  <i style="--h: 100%"></i><i style="--h: 92%"></i><i style="--h: 96%"></i><i class="sol" style="--h: 52%"></i><i class="sol" style="--h: 34%"></i><i class="sol" style="--h: 24%"></i>
+                </div>
+                <p class="hud__texto">Energia solar<br>é investimento</p>
+              </div></div></div>
+            </div>
+
+            <div class="hud hud--geracao" data-hud="geracao" data-prof="1.1">
+              <div class="hud__par"><div class="hud__boia"><div class="hud__cartao">
+                <p class="hud__rotulo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>Do sol à tomada</p>
+                <!-- o sol do arco é uma peça de HTML por cima do desenho: anda só por transformação (para os lados num
+                     passo, para cima e para baixo em outro), sem redesenhar o SVG a cada quadro -->
+                <div class="hud__arco" aria-hidden="true">
+                  <svg viewBox="0 0 160 70">
+                    <path class="hud__arco-chao" d="M4 62h152"/>
+                    <path class="hud__arco-area" d="M10 62 Q80 -34 150 62Z"/>
+                    <path class="hud__arco-linha" d="M10 62 Q80 -34 150 62" pathLength="100" data-hud-arco/>
+                  </svg>
+                  <span class="hud__arco-sol"><i><b></b></i></span>
+                </div>
+                <p class="hud__texto">O painel gera em silêncio,<br>do nascer ao pôr do sol</p>
+              </div></div></div>
+            </div>
+
+            <a class="hud hud--zap" href="https://wa.me/5527997951244?text=Oi%2C%20Soliss!%20Quero%20um%20or%C3%A7amento%20de%20energia%20solar." target="_blank" rel="noopener" data-hud="zap" data-prof="1.9">
+              <span class="hud__par"><span class="hud__boia"><span class="hud__cartao">
+                <span class="hud__zap" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.2a8.7 8.7 0 0 0-7.5 13.2L3.4 20.8l4.5-1.1A8.7 8.7 0 1 0 12 3.2Z"/><path d="M9 8.4c.3 2.9 2.4 5.6 5.6 6.6l1.3-1.5-2-1-.9.9c-1-.5-1.9-1.4-2.4-2.4l.9-.9-1-2z"/></svg></span>
+                <span class="hud__texto"><b>Orçamento sem <wbr>compromisso</b><br><span class="hud__so-largo">direto pelo WhatsApp</span></span>
+                <svg class="hud__seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+              </span></span></span>
+            </a>
+            </div>
+          </figure>
+        </div>
+      </div>
+    </section>

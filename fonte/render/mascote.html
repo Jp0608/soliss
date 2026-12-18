@@ -1,0 +1,301 @@
+<!doctype html>
+<!-- O mascote da MV4 (um painel solar de moldura de alumínio, luva e tênis verdes) e os adesivos 3D, modelados em
+     Three.js. Aberto pelo fonte/render/mascote.mjs, que tira a imagem de cada pose:
+     ?pose=frente|oi|heroi|cintura|pulo|sol|painel   (&guia=1: a mesma pose com a moldura numa cor forte, só para o
+     npm run imagens medir a tela; ver GUIA abaixo) -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>html, body { margin: 0; background: transparent; } canvas { display: block; }</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const q = new URLSearchParams(location.search);
+const POSE = q.get('pose') || 'frente';
+const W = innerWidth, H = innerHeight;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(devicePixelRatio);
+renderer.setSize(W, H);
+renderer.setClearColor(0x000000, 0);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 0.92;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.append(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.5;
+
+// ---------- as cores da MV4: a moldura de alumínio (branco-prata), a luva e o tênis no verde do "4" do logo, o sol
+// laranja ----------
+// GUIA: o npm run imagens acha a tela pelo contraste do vidro sem cor com um corpo de cor forte, e a moldura prata
+// não tem cor. Então cada pose sai duas vezes: a de verdade e a guia (&guia=1), idêntica mas com a moldura azul, que
+// só serve para medir os cantos da tela (fonte/originais/mascote-<pose>-guia.png).
+const GUIA = q.get('guia') === '1';
+const PRATA = 0xdde3e8, VERDE = 0xc4161c, LARANJA = 0xff7a00, SOL = 0xff9d00, BRANCO = 0xf4f6fb, RAIO = 0xffbf0f;
+const plastico = (cor, extra = {}) => new THREE.MeshPhysicalMaterial({ color: cor, roughness: 0.34, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.25, ...extra });
+const mAzul = GUIA ? plastico(0x1170f2) : plastico(PRATA, { roughness: 0.4, clearcoat: 0.55, clearcoatRoughness: 0.3 }); // a moldura, os braços e as pernas
+const mBranco = plastico(VERDE, { roughness: 0.4, clearcoat: 0.5 }); // a luva e o tênis
+const mSola = plastico(BRANCO, { roughness: 0.5, clearcoat: 0.25 });
+const mLaranja = plastico(LARANJA);
+const mSol = plastico(SOL, { roughness: 0.3 });
+const mRaio = plastico(RAIO, { roughness: 0.28 });
+
+const sombra = (m) => { m.castShadow = true; m.receiveShadow = true; return m; };
+const malha = (g, m) => sombra(new THREE.Mesh(g, m));
+
+function retRedondo(w, h, r, n = 14) {
+  const pts = [];
+  [[w / 2 - r, -h / 2 + r, -90], [w / 2 - r, h / 2 - r, 0], [-w / 2 + r, h / 2 - r, 90], [-w / 2 + r, -h / 2 + r, 180]].forEach(([cx, cy, a0]) => {
+    for (let i = 0; i <= n; i++) { const a = THREE.MathUtils.degToRad(a0 + (90 * i) / n); pts.push(new THREE.Vector2(cx + Math.cos(a) * r, cy + Math.sin(a) * r)); }
+  });
+  return new THREE.Shape(pts);
+}
+
+// o vidro do painel: preto e SEM COR nenhuma (cinza puro: o npm run imagens acha a tela por ela não ter cor; uma grade
+// azulada era lida como a moldura), com a grade das células de leve. É onde a cara é desenhada em código.
+function texturaVidro(colunas, linhas, w, h) {
+  const c = document.createElement('canvas'); c.width = Math.round(w * 520); c.height = Math.round(h * 520);
+  const x = c.getContext('2d');
+  x.fillStyle = '#060607'; x.fillRect(0, 0, c.width, c.height);
+  const borda = c.width * 0.085, vao = c.width * 0.0105;
+  const cw = (c.width - 2 * borda - vao * (colunas - 1)) / colunas, ch = (c.height - 2 * borda - vao * (linhas - 1)) / linhas;
+  x.fillStyle = '#414145'; x.fillRect(borda - vao, borda - vao, c.width - 2 * borda + 2 * vao, c.height - 2 * borda + 2 * vao);
+  for (let i = 0; i < colunas; i++) for (let j = 0; j < linhas; j++) {
+    const px = borda + i * (cw + vao), py = borda + j * (ch + vao);
+    const g = x.createLinearGradient(px, py, px + cw, py + ch);
+    g.addColorStop(0, '#101012'); g.addColorStop(1, '#09090a');
+    x.fillStyle = g; x.beginPath(); x.roundRect(px, py, cw, ch, cw * 0.07); x.fill();
+    x.strokeStyle = '#1b1b1e'; x.lineWidth = Math.max(1, cw * 0.012);
+    for (let k = 1; k < 4; k++) { x.beginPath(); x.moveTo(px + (cw * k) / 4, py + 3); x.lineTo(px + (cw * k) / 4, py + ch - 3); x.stroke(); }
+  }
+  const br = x.createLinearGradient(0, c.height * 0.1, c.width, c.height * 0.62);
+  br.addColorStop(0.3, 'rgba(255,255,255,0)'); br.addColorStop(0.42, 'rgba(255,255,255,0.075)'); br.addColorStop(0.58, 'rgba(255,255,255,0.075)'); br.addColorStop(0.6, 'rgba(255,255,255,0)');
+  x.fillStyle = br; x.fillRect(0, 0, c.width, c.height);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+
+// ---------- o corpo: a moldura de alumínio gordinha, o vidro e o sol nascendo atrás do canto ----------
+const CW = 2.0, CH = 3.5;
+function corpo({ solLado = 1, sol = true } = {}) {
+  const g = new THREE.Group();
+  const anel = retRedondo(CW, CH, 0.36);
+  anel.holes.push(retRedondo(CW - 0.2, CH - 0.2, 0.27));
+  const moldura = new THREE.ExtrudeGeometry(anel, { depth: 0.34, bevelEnabled: true, bevelThickness: 0.1, bevelSize: 0.075, bevelSegments: 10, curveSegments: 24 });
+  moldura.translate(0, 0, -0.17);
+  g.add(malha(moldura, mAzul));
+  const fundo = new RoundedBoxGeometry(CW - 0.06, CH - 0.06, 0.36, 6, 0.17);
+  const costas = malha(fundo, mAzul); costas.position.z = -0.08; g.add(costas);
+  const vw = CW - 0.1, vh = CH - 0.1;
+  const vidroG = new THREE.ShapeGeometry(retRedondo(vw, vh, 0.3), 24);
+  const uv = vidroG.attributes.uv, pos = vidroG.attributes.position;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / vw + 0.5, pos.getY(i) / vh + 0.5);
+  const vidro = new THREE.Mesh(vidroG, new THREE.MeshPhysicalMaterial({ map: texturaVidro(4, 7, vw, vh), roughness: 0.16, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 0.55 }));
+  vidro.position.z = 0.115; vidro.receiveShadow = true; g.add(vidro);
+  if (sol) g.add(solzinho(solLado));
+  return g;
+}
+function solzinho(lado) {
+  const g = new THREE.Group();
+  const disco = malha(new THREE.SphereGeometry(0.56, 48, 32), mSol); disco.scale.z = 0.42; g.add(disco);
+  const N = 12;
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2;
+    const r = malha(new THREE.CapsuleGeometry(0.075, 0.2, 8, 16), mSol);
+    r.position.set(Math.cos(a) * 0.86, Math.sin(a) * 0.86, 0); r.rotation.z = a - Math.PI / 2; g.add(r);
+  }
+  g.position.set(lado * 0.74, CH / 2 - 0.2, -0.36);
+  return g;
+}
+
+// ---------- braços e pernas: um tubo pelos pontos ----------
+function tubo(pts, raio, mat) {
+  const curva = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)), false, 'catmullrom', 0.5);
+  const g = new THREE.Group();
+  g.add(malha(new THREE.TubeGeometry(curva, 48, raio, 20, false), mat));
+  for (const p of [pts[0], pts[pts.length - 1]]) { const e = malha(new THREE.SphereGeometry(raio, 20, 16), mat); e.position.set(...p); g.add(e); }
+  return g;
+}
+// a mão aponta para dir (o +Y dela) e a palma fica o mais virada possível para "frente" (o +Z dela)
+function aponta(obj, dir, frente = [0, 0, 1]) {
+  const y = new THREE.Vector3(...dir).normalize(), x = new THREE.Vector3().crossVectors(y, new THREE.Vector3(...frente)).normalize();
+  const z = new THREE.Vector3().crossVectors(x, y);
+  obj.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+}
+
+// a luva branca de desenho: punho, palma, três dedos e o dedão. Aponta para +Y; lado = de que lado fica o dedão
+function luva({ aberta = true, lado = 1, gira = 0 }) {
+  const g = new THREE.Group(), m = new THREE.Group(); g.add(m); m.rotation.y = gira; m.scale.setScalar(1.22);
+  const punho = malha(new THREE.TorusGeometry(0.17, 0.09, 16, 32), mBranco); punho.rotation.x = Math.PI / 2; punho.position.y = 0.02; m.add(punho);
+  if (aberta) {
+    const palma = malha(new THREE.SphereGeometry(0.3, 32, 24), mBranco); palma.scale.set(1, 0.98, 0.6); palma.position.y = 0.36; m.add(palma);
+    [[-0.215, -22], [0, 0], [0.215, 22]].forEach(([dx, ang], i) => {
+      const d = malha(new THREE.CapsuleGeometry(0.1, 0.2, 8, 16), mBranco);
+      d.position.set(dx, 0.66 - Math.abs(dx) * 0.22 + (i === 1 ? 0.03 : 0), 0); d.rotation.z = THREE.MathUtils.degToRad(-ang); m.add(d);
+    });
+    const dedao = malha(new THREE.CapsuleGeometry(0.098, 0.16, 8, 16), mBranco);
+    dedao.position.set(lado * 0.33, 0.3, 0.02); dedao.rotation.z = THREE.MathUtils.degToRad(-lado * 58); m.add(dedao);
+  } else {
+    const mao = malha(new THREE.SphereGeometry(0.31, 32, 24), mBranco); mao.scale.set(1.04, 0.94, 0.88); mao.position.y = 0.32; m.add(mao);
+    [-0.16, 0, 0.16].forEach((dx) => { const n = malha(new THREE.SphereGeometry(0.11, 16, 12), mBranco); n.position.set(dx, 0.4, 0.2); m.add(n); });
+    const dedao = malha(new THREE.CapsuleGeometry(0.095, 0.14, 8, 16), mBranco);
+    dedao.position.set(lado * 0.2, 0.46, 0.17); dedao.rotation.z = THREE.MathUtils.degToRad(-lado * 70); m.add(dedao);
+  }
+  return g;
+}
+
+// o tênis verde de sola branca e cadarço laranja. O tornozelo é a origem; a ponta do pé aponta para +Z
+function tenis() {
+  const g = new THREE.Group();
+  const gola = malha(new THREE.TorusGeometry(0.175, 0.08, 16, 32), mBranco); gola.rotation.x = Math.PI / 2; gola.position.y = -0.02; g.add(gola);
+  const bola = (sx, sy, sz, x, y, z, mat = mBranco) => { const e = malha(new THREE.SphereGeometry(1, 40, 28), mat); e.scale.set(sx, sy, sz); e.position.set(x, y, z); g.add(e); return e; };
+  bola(0.3, 0.3, 0.34, 0, -0.2, 0.02);      // o calcanhar e o cano
+  bola(0.31, 0.25, 0.46, 0, -0.26, 0.3);    // o peito do pé
+  bola(0.335, 0.2, 0.3, 0, -0.33, 0.6);     // o bico
+  // a sola: um estádio grosso, de borda arredondada
+  const sola = new THREE.ExtrudeGeometry(retRedondo(0.6, 1.14, 0.3), { depth: 0.1, bevelEnabled: true, bevelThickness: 0.055, bevelSize: 0.055, bevelSegments: 6, curveSegments: 20 });
+  sola.rotateX(Math.PI / 2); sola.translate(0, -0.4, 0.3);
+  g.add(malha(sola, mSola));
+  [0.1, 0.235, 0.37].forEach((z, i) => {
+    const c = malha(new THREE.CapsuleGeometry(0.04, 0.3 - i * 0.02, 6, 12), mLaranja);
+    c.rotation.z = Math.PI / 2; c.position.set(0, [-0.0, -0.045, -0.105][i] + 0.03, z + 0.06); g.add(c);
+  });
+  return g;
+}
+
+function raio(escala = 1) {
+  const s = new THREE.Shape();
+  [[0.16, 1], [-0.42, 0.06], [-0.05, 0.06], [-0.24, -1], [0.44, 0.2], [0.06, 0.2], [0.4, 1]].forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y)));
+  const g = new THREE.ExtrudeGeometry(s, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.09, bevelSize: 0.08, bevelSegments: 8 });
+  g.translate(0, 0, -0.08);
+  const m = malha(g, mRaio); m.scale.setScalar(escala);
+  return m;
+}
+
+// ---------- as poses ----------
+// braço: [ombro, cotovelo, punho], a direção da mão, se está aberta, de que lado fica o dedão e o giro da mão
+// perna: [quadril, joelho?, tornozelo], o giro do pé (graus: y = para onde aponta, x = ponta para baixo)
+const POSES = {
+  frente: {
+    bracos: [
+      { pts: [[-1.0, 0.3, 0], [-1.46, -0.12, 0.08], [-1.5, -0.66, 0.14]], dir: [-0.12, -1, 0.1], lado: 1 },
+      { pts: [[1.0, 0.3, 0], [1.46, -0.12, 0.08], [1.5, -0.66, 0.14]], dir: [0.12, -1, 0.1], lado: -1 },
+    ],
+    pernas: [{ pts: [[-0.42, -1.7, 0], [-0.46, -2.42, 0.02]], pe: [-13, 0] }, { pts: [[0.42, -1.7, 0], [0.46, -2.42, 0.02]], pe: [13, 0] }],
+  },
+  oi: { // o original acena com a mão da direita; o site usa espelhado (fonte/imagens.mjs)
+    solLado: -1,
+    bracos: [
+      { pts: [[-0.98, 0.3, 0], [-1.78, -0.02, -0.04], [-1.46, -0.46, 0.04]], dir: [0.34, -1, 0.04], aberta: false, lado: 1 },
+      { pts: [[0.98, 0.55, 0], [1.5, 0.5, 0.12], [1.72, 1.08, 0.2]], dir: [0.3, 1, 0.06], lado: -1 },
+    ],
+    pernas: [{ pts: [[-0.42, -1.7, 0], [-0.46, -2.42, 0.02]], pe: [-13, 0] }, { pts: [[0.42, -1.7, 0], [0.46, -2.42, 0.02]], pe: [13, 0] }],
+  },
+  cintura: {
+    bracos: [
+      { pts: [[-0.98, 0.4, 0], [-1.8, 0.06, -0.04], [-1.46, -0.42, 0.04]], dir: [0.34, -1, 0.04], aberta: false, lado: 1 },
+      { pts: [[0.98, 0.4, 0], [1.8, 0.06, -0.04], [1.46, -0.42, 0.04]], dir: [-0.34, -1, 0.04], aberta: false, lado: -1 },
+    ],
+    pernas: [{ pts: [[-0.46, -1.7, 0], [-0.62, -2.42, 0.02]], pe: [-18, 0] }, { pts: [[0.46, -1.7, 0], [0.62, -2.42, 0.02]], pe: [18, 0] }],
+  },
+  heroi: { // de três quartos, inclinado, um passo à frente; uma mão ergue o raio, a outra dá oi
+    giro: [0, -27, 11],
+    bracos: [
+      { pts: [[-0.98, 0.6, 0], [-1.5, 0.75, 0.25], [-1.5, 1.42, 0.42]], dir: [0, 1, 0.08], aberta: false, lado: 1, segura: 'raio' },
+      { pts: [[0.98, 0.15, 0], [1.42, -0.12, 0.34], [1.84, 0.06, 0.62]], dir: [0.86, 0.5, 0.25], lado: -1, gira: -0.5 },
+    ],
+    pernas: [
+      { pts: [[-0.42, -1.7, 0], [-0.5, -2.1, 0.42], [-0.52, -2.5, 0.7]], pe: [-6, -16] },
+      { pts: [[0.42, -1.7, 0], [0.46, -2.15, -0.12], [0.5, -2.56, -0.32]], pe: [14, 8] },
+    ],
+  },
+  pulo: { // pulando, de braços abertos
+    giro: [0, 9, -9], sobe: 0.15,
+    bracos: [
+      { pts: [[-0.98, 0.7, 0], [-1.48, 0.95, 0.08], [-1.8, 1.45, 0.14]], dir: [-0.5, 1, 0.08], lado: 1 },
+      { pts: [[0.98, 0.7, 0], [1.48, 0.95, 0.08], [1.8, 1.45, 0.14]], dir: [0.5, 1, 0.08], lado: -1 },
+    ],
+    pernas: [
+      { pts: [[-0.42, -1.7, 0], [-0.5, -2.12, 0.1], [-0.42, -2.52, 0.02]], pe: [-10, 24] },
+      { pts: [[0.42, -1.7, 0], [0.86, -2.02, 0.2], [1.3, -1.82, -0.1]], pe: [70, 30] },
+    ],
+  },
+};
+
+function personagem(nome) {
+  const p = POSES[nome], g = new THREE.Group();
+  g.add(corpo({ solLado: p.solLado ?? 1 }));
+  for (const b of p.bracos) {
+    g.add(tubo(b.pts, 0.145, mAzul));
+    const mao = luva({ aberta: b.aberta !== false, lado: b.lado, gira: b.gira || 0 });
+    mao.position.set(...b.pts.at(-1)); aponta(mao, b.dir, b.frente); g.add(mao);
+    if (b.segura === 'raio') { const r = raio(0.78); r.position.set(0.02, 0.86, 0); r.rotation.set(0, 0.5, -0.1); mao.add(r); }
+  }
+  for (const l of p.pernas) {
+    g.add(tubo(l.pts, 0.155, mAzul));
+    const pe = tenis(); pe.position.set(...l.pts.at(-1));
+    pe.rotation.set(THREE.MathUtils.degToRad(l.pe[1]), THREE.MathUtils.degToRad(l.pe[0]), 0, 'YXZ'); g.add(pe);
+  }
+  if (p.giro) g.rotation.set(...p.giro.map(THREE.MathUtils.degToRad), 'ZYX');
+  if (p.sobe) g.position.y = p.sobe;
+  return g;
+}
+
+// ---------- os adesivos ----------
+function adesivoSol() {
+  const g = new THREE.Group();
+  g.add(malha(new THREE.SphereGeometry(1, 64, 48), mSol));
+  const N = 10;
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2;
+    const r = malha(new THREE.CapsuleGeometry(0.2, 0.46, 12, 24), mSol);
+    r.position.set(Math.cos(a) * 1.62, Math.sin(a) * 1.62, 0); r.rotation.z = a - Math.PI / 2; g.add(r);
+  }
+  g.children[0].scale.z = 0.6; g.rotation.set(-0.18, 0.32, 0.12);
+  return g;
+}
+function adesivoPainel() {
+  const g = corpo({ sol: false });
+  g.rotation.set(-0.5, 0.5, -0.24, 'ZYX');
+  return g;
+}
+
+let alvo;
+if (POSE === 'sol') alvo = adesivoSol();
+else if (POSE === 'painel') alvo = adesivoPainel();
+else if (POSE === 'raio') { alvo = raio(1.6); alvo.rotation.set(0, 0.35, -0.1); }
+else alvo = personagem(POSE);
+scene.add(alvo);
+
+// ---------- a luz: principal de cima à esquerda, duas de contorno por trás ----------
+const chave = new THREE.DirectionalLight(0xffffff, 1.9);
+chave.position.set(-5, 7, 9); chave.castShadow = true;
+chave.shadow.mapSize.set(4096, 4096); chave.shadow.bias = -0.0004; chave.shadow.normalBias = 0.03; chave.shadow.radius = 9;
+Object.assign(chave.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 30 });
+scene.add(chave);
+const contornoE = new THREE.DirectionalLight(0xdcecff, 2.4); contornoE.position.set(-7, 2.5, -5); scene.add(contornoE);
+const contornoD = new THREE.DirectionalLight(0xdcecff, 2.4); contornoD.position.set(7, 3.5, -5); scene.add(contornoD);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x5a6a88, 0.25));
+
+// ---------- a câmera: enquadra a peça inteira com folga ----------
+const cam = new THREE.PerspectiveCamera(22, W / H, 0.1, 100);
+const caixa = new THREE.Box3().setFromObject(alvo), centro = caixa.getCenter(new THREE.Vector3()), tam = caixa.getSize(new THREE.Vector3());
+const folga = 1.07, tg = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+const dist = Math.max((tam.y * folga) / 2 / tg, (tam.x * folga) / 2 / (tg * cam.aspect)) + tam.z / 2;
+cam.position.set(centro.x, centro.y + dist * 0.035, centro.z + dist);
+cam.lookAt(centro);
+renderer.render(scene, cam);
+window.pronto = true;
+</script>
+</body>
+</html>

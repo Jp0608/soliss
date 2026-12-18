@@ -1,0 +1,20 @@
+/* Folha única do site, ligada no <head> do index.html (segura a primeira pintura até chegar). Nunca importada pelo
+   JS: no dev do Vite ela só entraria depois dos módulos e a página apareceria crua por um instante. */
+@import '@fontsource-variable/anybody/wdth.css';
+@import '@fontsource-variable/outfit/index.css';
+@import '@fontsource/instrument-serif/latin-400-italic.css'; /* a serifa do título do hero */
+@import './tokens.css';
+@import './mascote.css';
+@import './base.css';
+@import '../sections/carregando.css';
+@import '../sections/topo.css';
+@import '../sections/hero.css';
+@import '../sections/numeros.css';
+@import '../sections/susto.css';
+@import '../sections/servicos.css';
+@import '../sections/consertos.css';
+@import '../sections/entregues.css';
+@import '../sections/orcamento.css';
+@import '../sections/rodape.css';
+@import '../sections/zapbar.css';
+@import './cursor.css';

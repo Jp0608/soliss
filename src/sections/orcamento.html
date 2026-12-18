@@ -1,0 +1,56 @@
+    <!-- orçamento (a chamada final): o serviço e a faixa da conta de luz em pílulas; "Mandar no zap" abre o WhatsApp da
+         Soliss com a mensagem pronta, que a prévia digita na hora (motion/orcamento.js). Aqui não aparece preço: o
+         sistema é calculado pela conta de cada um, e quem passa o valor é a Soliss. O mascote de mãos na cintura olha o
+         cursor e sorri quando as duas respostas estão marcadas. O número do WhatsApp fica no data-zap. -->
+    <section class="orcamento secao" id="orcamento" aria-labelledby="orcamento-titulo" data-nav="escuro">
+      <div class="miolo orcamento__grade">
+        <div class="orcamento__texto">
+          <p class="capitulo capitulo--esq" data-entra="suave"><span>Capítulo 5</span> A sua vez</p>
+          <h2 class="titulo-2 orcamento__titulo" id="orcamento-titulo" data-entra>
+            <span class="linha"><span class="cor">Seu orçamento</span></span>
+            <span class="linha"><span>começa aqui</span></span>
+          </h2>
+          <form class="calc" data-calc data-entra="suave" data-zap="5527997951244">
+            <fieldset class="calc__grupo">
+              <legend class="calc__pergunta">Do que você precisa?</legend>
+              <div class="calc__opcoes">
+                <label class="calc__op"><input type="radio" name="servico" value="solar"><span><svg class="icone" aria-hidden="true"><use href="#i-sol"/></svg>Energia solar</span></label>
+                <label class="calc__op"><input type="radio" name="servico" value="projeto"><span><svg class="icone" aria-hidden="true"><use href="#i-placa"/></svg>Projeto elétrico</span></label>
+                <label class="calc__op"><input type="radio" name="servico" value="limpeza"><span><svg class="icone" aria-hidden="true"><use href="#i-agua"/></svg>Limpeza de módulos</span></label>
+                <label class="calc__op"><input type="radio" name="servico" value="carregador"><span><svg class="icone" aria-hidden="true"><use href="#i-conector"/></svg>Carregador de carro elétrico</span></label>
+                <label class="calc__op"><input type="radio" name="servico" value="laudo"><span><svg class="icone" aria-hidden="true"><use href="#i-lupa"/></svg>Laudo ou SPDA</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="calc__grupo">
+              <legend class="calc__pergunta">Quanto vem na conta de luz, por mês?</legend>
+              <div class="calc__opcoes">
+                <label class="calc__op"><input type="radio" name="conta" value="ate300"><span>Até R$ 300</span></label>
+                <label class="calc__op"><input type="radio" name="conta" value="300a600"><span>R$ 300 a 600</span></label>
+                <label class="calc__op"><input type="radio" name="conta" value="600a1000"><span>R$ 600 a 1.000</span></label>
+                <label class="calc__op"><input type="radio" name="conta" value="mais1000"><span>Mais de R$ 1.000</span></label>
+                <label class="calc__op"><input type="radio" name="conta" value="naosei"><span>Não sei</span></label>
+              </div>
+            </fieldset>
+            <div class="calc__resultado" aria-live="polite" data-resultado>
+              <p class="calc__valor" data-valor>Escolha o serviço e a faixa da conta.</p>
+              <p class="calc__nota" data-nota>O orçamento é sem compromisso e sai pelo WhatsApp.</p>
+            </div>
+            <!-- a prévia: a mensagem que vai para o WhatsApp, digitada na hora em que a pessoa escolhe -->
+            <div class="previa" aria-hidden="true">
+              <p class="previa__para"><span class="previa__foto">S</span>Para: <b>Soliss Engenharia</b></p>
+              <p class="previa__balao"><span data-previa></span><i class="previa__cursor"></i><small>✓✓</small></p>
+            </div>
+            <div class="calc__acoes">
+              <a class="botao botao--cheio botao--grande" href="https://wa.me/5527997951244" target="_blank" rel="noopener" data-mandar><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-zap"/></svg>Mandar no zap</a>
+              <a class="botao botao--vazado botao--grande" href="#consertos">Como funciona</a>
+            </div>
+          </form>
+        </div>
+        <figure class="mascote orcamento__patch" data-mascote-cintura aria-hidden="true">
+          <div class="mascote__corpo">
+            <img src="/media/mascote-cintura-520.webp" srcset="/media/mascote-cintura-520.webp 520w, /media/mascote-cintura.webp 900w" sizes="(max-width: 760px) 56vw, 380px" width="900" height="1310" alt="" loading="lazy">
+            <div class="rosto" data-rosto aria-hidden="true"></div>
+          </div>
+        </figure>
+      </div>
+    </section>

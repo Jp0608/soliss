@@ -1,0 +1,26 @@
+/* ---------- abertura: o nome "SOLISS" no escuro, o fio do download e o clarão do sol que abre no hero ---------- */
+.carregando { overflow: hidden; contain: strict; }
+.carregando__marca { position: relative; z-index: 1; display: grid; justify-items: center; gap: clamp(18px, 3.2svh, 30px); }
+.carregando__nome {
+  display: inline-flex; visibility: hidden;
+  font: 900 clamp(40px, min(11vw, 15svh), 132px)/1 var(--display); font-stretch: 125%; letter-spacing: 0.02em;
+  color: var(--branco);
+}
+.carregando.is-pronta .carregando__nome { visibility: visible; }
+.carregando__letra { display: inline-block; will-change: transform, opacity; }
+.carregando__a { position: relative; display: inline-block; }
+.carregando__quatro { color: var(--marca); }
+/* o sol atrás do S, como no logo do topo; é ele que abre a página */
+.carregando__sol { position: absolute; left: 40%; top: 16%; width: 0.7em; height: 0.7em; margin: -0.35em 0 0 -0.35em; max-width: none; color: var(--sol); will-change: transform, opacity; }
+/* o fio: enche com o que já baixou de verdade */
+.carregando__fio { display: block; width: clamp(96px, 12vw, 148px); height: 2px; border-radius: 2px; background: rgb(255 255 255 / 0.16); overflow: hidden; visibility: hidden; }
+.carregando.is-pronta .carregando__fio { visibility: visible; }
+.carregando__fio i { display: block; width: 100%; height: 100%; background: var(--sol); transform: scaleX(0); transform-origin: 0 50%; will-change: transform; }
+/* o clarão: um disco pequeno que só cresce por transformação (nada é repintado): o miolo no claro do hero, a borda no
+   amarelo do sol */
+.carregando__disco {
+  position: absolute; left: 50%; top: 50%; width: 160px; height: 160px; margin: -80px 0 0 -80px; border-radius: 50%;
+  background: radial-gradient(closest-side, #f7f2e8 0 60%, #ffe3a6 72%, rgb(255 194 26 / 0.55) 84%, rgb(255 194 26 / 0) 100%);
+  opacity: 0; transform: scale(0.3); will-change: transform, opacity;
+}
+.carregando.is-saindo { pointer-events: none; }

@@ -1,0 +1,72 @@
+/* ---------- capítulo 3, entregues: as fichas com os dados publicados e a faixa de fotos de verdade ----------
+   A faixa anda por animação CSS (transform), parada até a seção chegar perto (.is-perto, motion/entregues.js); para
+   no hover e no foco. As fotos ficam em molduras de polaroide, inclinadas uma para cada lado. */
+.entregues { background: var(--preto); color: var(--texto); overflow: clip; }
+.entregues .titulo-2 { color: var(--branco); }
+.entregues__sub { max-width: 34em; margin: 18px auto 0; text-align: center; font-size: 17px; line-height: 1.5; color: var(--apoio); }
+
+.fichas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: calc(48 * var(--su)); }
+.ficha {
+  position: relative; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); align-items: center; gap: 22px; padding: 16px 22px 16px 16px;
+  border-radius: var(--raio); background: linear-gradient(284deg, var(--cartao), var(--cartao-fim)); border: 1px solid var(--fio);
+}
+.ficha__foto { overflow: hidden; border-radius: 16px; aspect-ratio: 16 / 9; background: #000; }
+.ficha__foto img { width: 100%; height: 100%; object-fit: cover; }
+.ficha__local { display: flex; align-items: center; gap: 7px; font: 700 15px/1.2 var(--sans); color: var(--marca); }
+.ficha__local .icone { width: 17px; height: 17px; flex: none; }
+.ficha__dados { display: grid; gap: 10px; margin: 14px 0 0; }
+.ficha__dados div { display: grid; gap: 2px; }
+.ficha__dados dt { font: 500 12px/1.2 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--apoio); }
+.ficha__dados dd { margin: 0; font: 900 22px/1.05 var(--display); font-stretch: var(--largo); color: var(--branco); }
+/* o selo "Entregue" cai carimbado quando a ficha chega na tela */
+.ficha__selo {
+  position: absolute; right: 16px; top: -16px; display: grid; place-items: center; height: 34px; padding: 0 14px; border-radius: 100px;
+  background: var(--marca); color: var(--marca-texto); font: 900 13px/1 var(--display); font-stretch: var(--largo); text-transform: uppercase;
+  box-shadow: 0 10px 24px -10px rgb(255 157 28 / 0.8); transform: rotate(6deg);
+}
+.js:not(.reduzido) .ficha { opacity: 0; transform: translate3d(0, 28px, 0); transition: opacity 0.7s var(--ease), transform 0.9s var(--ease); }
+.js:not(.reduzido) .ficha:nth-child(2) { transition-delay: 0.12s; }
+.js:not(.reduzido) .ficha.is-visto { opacity: 1; transform: none; }
+.js:not(.reduzido) .ficha__selo { opacity: 0; transform: rotate(-20deg) scale(2.2); }
+.js:not(.reduzido) .ficha.is-visto .ficha__selo { animation: carimba 0.55s var(--ease) 0.5s both; }
+.js:not(.reduzido) .ficha.is-visto:nth-child(2) .ficha__selo { animation-delay: 0.65s; }
+@keyframes carimba { 0% { opacity: 0; transform: rotate(-20deg) scale(2.2); } 70% { opacity: 1; transform: rotate(8deg) scale(0.94); } 100% { opacity: 1; transform: rotate(6deg) scale(1); } }
+
+/* a faixa de fotos */
+.galeria { margin-top: calc(64 * var(--su)); padding: 26px 0 34px; overflow: hidden; }
+.galeria__trilho { display: flex; gap: 26px; width: max-content; margin: 0; padding: 0 0 0 26px; list-style: none; animation: galeria 70s linear infinite; animation-play-state: paused; will-change: transform; }
+.entregues.is-perto .galeria__trilho { animation-play-state: running; }
+.galeria:hover .galeria__trilho, .galeria:focus-within .galeria__trilho { animation-play-state: paused; }
+@keyframes galeria { to { transform: translate3d(-50%, 0, 0); } }
+.foto { flex: none; }
+.foto figure {
+  margin: 0; width: clamp(230px, 24vw, 330px); padding: 10px 10px 0; border-radius: 6px; background: #fffaf3; color: var(--marca-texto);
+  box-shadow: 0 26px 40px -26px rgb(0 0 0 / 0.9); transform: rotate(-2deg); transition: transform 0.5s var(--mola);
+}
+.foto:nth-child(even) figure { transform: rotate(2.2deg) translateY(10px); }
+.foto:nth-child(3n) figure { transform: rotate(-0.8deg) translateY(-6px); }
+@media (hover: hover) { html:not(.rolando) .foto figure:hover { transform: rotate(0deg) scale(1.06); } }
+.foto img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 3px; }
+.foto figcaption { display: flex; align-items: center; gap: 6px; padding: 10px 2px 12px; font: 600 14px/1.2 var(--sans); }
+.foto figcaption .icone { width: 16px; height: 16px; flex: none; color: var(--marca-funda); }
+
+.entregues__pe { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.entregues__pe .icone { width: 18px; height: 18px; }
+
+@media (max-width: 900px) {
+  .fichas { grid-template-columns: 1fr; gap: 26px; }
+}
+@media (max-width: 520px) {
+  .ficha { grid-template-columns: 1fr; padding: 14px 14px 18px; gap: 14px; }
+  .ficha__dados { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .ficha__dados dd { font-size: 16px; }
+  .ficha__dados dt { font-size: 11px; letter-spacing: 0.02em; }
+  .entregues__sub { font-size: 15px; }
+  .entregues__pe .botao { width: 100%; }
+}
+/* sem movimento: a faixa vira uma fila que rola com o dedo, sem as cópias */
+.reduzido .galeria { overflow-x: auto; }
+.reduzido .galeria__trilho { animation: none; }
+.reduzido .foto[aria-hidden='true'], html:not(.js) .foto[aria-hidden='true'] { display: none; }
+html:not(.js) .galeria { overflow-x: auto; }
+html:not(.js) .galeria__trilho { animation: none; }

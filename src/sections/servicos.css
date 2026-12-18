@@ -1,0 +1,74 @@
+/* ---------- serviços: azul, pílulas brancas, o Patch espiando das bordas e a faixa das marcas ---------- */
+.servicos { overflow: clip; padding-bottom: calc(96 * var(--su)); background: var(--marca); color: var(--marca-texto); }
+.servicos__titulo { color: var(--marca-texto); }
+.servicos__cor { display: inline-block; padding: 0.02em 0.2em 0; border-radius: 0.14em; background: var(--preto); color: var(--marca); }
+
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.icone { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* as pílulas: brancas, centradas em fileiras; no hover ficam pretas */
+.pilulas {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: calc(12 * var(--su)) calc(12 * var(--su));
+  max-width: calc(830 * var(--su)); margin: calc(52 * var(--su)) auto 0;
+}
+.pilula {
+  display: inline-flex; align-items: center; gap: 9px; height: 54px; padding: 0 22px 0 18px; border-radius: 100px;
+  background: var(--branco); color: var(--preto); font: 500 17px/1 var(--sans); white-space: nowrap;
+  transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.pilula .icone { color: var(--marca); transition: color 0.35s var(--ease); }
+@media (hover: hover) {
+  html:not(.rolando) .pilula:hover { background: var(--preto); color: var(--branco); }
+  html:not(.rolando) .pilula:hover .icone { color: var(--branco); }
+}
+.pilula:focus-visible { outline-color: var(--branco); }
+.pilula:active { background: var(--preto); color: var(--branco); }
+
+/* o Patch espia das duas bordas, meio fora da página; entra de fora preso à rolagem (motion/servicos.js) */
+.servicos__patch { z-index: 1; top: 31%; pointer-events: none; }
+.servicos__patch--e { left: 0; width: calc(290 * var(--su)); aspect-ratio: var(--mascote-heroi); transform: translate(-42%, 0) rotate(16deg); }
+.servicos__patch--d { right: 0; width: calc(262 * var(--su)); aspect-ratio: var(--mascote-oi); top: 22%; transform: translate(44%, 0) rotate(-13deg); }
+
+/* a faixa: as palavras da Soliss na display, separadas por um sol, andando sozinha devagar */
+.marcas { margin-top: calc(96 * var(--su)); text-align: center; }
+.marcas__titulo { font: 600 17px/1.4 var(--sans); color: var(--preto); }
+.faixa {
+  margin-top: 22px; overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.faixa__trilho { display: flex; width: max-content; animation: faixa 38s linear infinite; }
+.faixa__trilho span {
+  display: inline-flex; align-items: center; gap: calc(44 * var(--su));
+  margin-right: calc(44 * var(--su));
+  font: 900 calc(40 * var(--su))/1 var(--display); font-stretch: var(--largo); text-transform: uppercase; letter-spacing: -0.01em;
+  color: var(--marca-texto); white-space: nowrap;
+}
+/* o sol entre as palavras */
+.faixa__trilho span::after {
+  content: ''; width: calc(34 * var(--su)); height: calc(34 * var(--su)); flex: none;
+  background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="9" fill="%2308193a"/><path d="M20 3v4.5M20 32.5V37M3 20h4.5M32.5 20H37M8 8l3.2 3.2M28.8 28.8 32 32M8 32l3.2-3.2M28.8 11.2 32 8" fill="none" stroke="%2308193a" stroke-width="3.6" stroke-linecap="round"/></svg>') center / contain no-repeat;
+}
+@keyframes faixa { to { transform: translateX(-50%); } }
+.reduzido .faixa__trilho { animation: none; }
+
+@media (max-width: 760px) {
+  .pilulas { max-width: none; gap: 8px; margin-top: 30px; }
+  .pilula { height: 44px; padding: 0 16px 0 13px; gap: 7px; font-size: 15px; }
+  .icone { width: 18px; height: 18px; }
+  /* no celular o Patch espia dos dois lados do título */
+  .servicos__patch { top: 62px; }
+  .servicos__patch--e { width: 31vw; transform: translate(-50%, 0) rotate(16deg); }
+  .servicos__patch--d { width: 28vw; top: 40px; transform: translate(52%, 0) rotate(-13deg); }
+  .marcas { margin-top: 56px; }
+  .marcas__titulo { font-size: 15px; }
+  .faixa__trilho span { font-size: 26px; gap: 22px; margin-right: 22px; }
+  .faixa__trilho span::after { width: 22px; height: 22px; }
+}
+
+/* a tarja "à instalação" é a linha mais larga da seção e não quebra; no celular o título encolhe para ela caber */
+.servicos__cor { white-space: nowrap; }
+@media (max-width: 760px) { .servicos__titulo { font-size: min(var(--h2), calc((100vw - 40px) / 13.2)); } }
+/* a tarja é o próprio span da linha: o respiro da máscara (base.css) não pode virar a altura da tarja */
+.servicos__titulo .linha > .servicos__cor { padding: 0.1em 0.2em 0.04em; margin: 0.06em 0 0; }

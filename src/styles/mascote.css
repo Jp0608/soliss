@@ -1,0 +1,14 @@
+/* O mascote, medido pelo npm run imagens (fonte/imagens.mjs) nas imagens de public/media: não edite à mão.
+   --mascote-<pose>: a proporção da imagem (largura / altura), que dá a altura da caixa de cada pose.
+   --oi-tela-*: a caixa da tela da pose do hero (mascote-oi), onde a fita do topo põe a cara feliz. */
+:root {
+  --mascote-heroi: 1100 / 1449;
+  --mascote-frente: 900 / 1178;
+  --mascote-oi: 1000 / 1307;
+  --mascote-cintura: 900 / 1310;
+  --mascote-pulo: 900 / 1094;
+  --oi-tela-x: 36.63%;
+  --oi-tela-y: 16.91%;
+  --oi-tela-largura: 38.16%;
+  --oi-tela-altura: 55.58%;
+}

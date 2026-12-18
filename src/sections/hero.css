@@ -1,0 +1,311 @@
+/* ---------- hero: claro, o título em duas linhas e a casa com os painéis como peça principal ---------- */
+/* a passagem para os números (motion/passagem.js): o palco fica preso enquanto o texto sobe com a página
+   (--hero-texto de rolagem) e a cena vira o cartão do começo dos números (--passagem), com o laranja da seção, que
+   subiu por baixo do hero (numeros.css), aparecendo em volta. As duas seções usam estas medidas.
+   As cores do hero são só dele (o resto do site segue o vinho escuro e o laranja de styles/tokens.css) */
+:root {
+  /* --hero-texto é o trecho preso antes de a cena fechar: o texto sai, a casa vai para o meio e as peças de interface
+     aparecem uma a uma (o passeio, motion/passagem.js); só depois a borda começa a fechar */
+  --tela: max(100svh, 560px); --hero-texto: 170svh; --passagem: 90svh;
+  --h-fundo: #f7f2e8;        /* o off-white do céu */
+  --h-fundo-pe: #eee4d2;     /* o bege do pé da cena */
+  --h-tinta: #2a0d08;        /* o texto: o vinho quase preto da Soliss */
+  --h-apoio: #6e554c;        /* o texto de apoio */
+  --h-sol: #f6a609;          /* o amarelo solar dos detalhes */
+  --h-sol-fundo: #dd6400;    /* o amarelo que dá contraste em texto grande sobre o claro */
+}
+.hero {
+  --h1: clamp(34px, min(5vw, 7.5svh), 80px);
+  position: relative; z-index: 3; height: calc(var(--tela) + var(--hero-texto) + var(--passagem));
+  pointer-events: none; /* sem fundo: fora da cena, o que aparece é a seção dos números, embaixo */
+}
+html:not(.js) .hero { height: var(--tela); }
+html.reduzido { --hero-texto: 40svh; } /* sem o passeio, o trecho preso é curto */
+.hero__palco { position: sticky; top: 0; height: var(--tela); overflow: clip; }
+/* a cena: tudo o que vira cartão. O JS recorta (clip-path) da tela cheia até o lugar do cartão. Em coluna: o texto
+   em cima, e a casa ocupa a altura que sobra */
+.hero__cena {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+  padding: var(--topo-alto) 0 clamp(6px, 1.3svh, 16px);
+  background: linear-gradient(180deg, var(--h-fundo) 0%, var(--h-fundo) 34%, var(--h-fundo-pe) 100%);
+  color: var(--h-tinta); pointer-events: auto;
+}
+
+/* ---------- o céu ---------- */
+.hero__ceu { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.hero__ceu > span { position: absolute; display: block; }
+/* Cada peça do céu é uma camada que só anda por transformação (o motion/hero.js escreve a do clarão e a da luz com o
+   mouse): nada de máscara, mistura ou filtro, que fariam a placa de vídeo recompor a tela inteira a cada quadro */
+/* o clarão atrás do telhado: anda um pouco contra o mouse */
+.hero__sol {
+  left: 58%; top: 56%; width: min(118vw, 150svh); aspect-ratio: 1; translate: -50% -50%; will-change: transform;
+  background: radial-gradient(closest-side, rgb(255 190 54 / 0.5), rgb(255 208 110 / 0.26) 34%, rgb(255 226 170 / 0.1) 56%, transparent 72%);
+}
+/* os raios: um leque só perto do sol (um desenho só, já com o sumiço nas pontas). Parado, é uma camada que a placa de
+   vídeo só reaproveita; quem mexe nele é o mouse (um giro e um passo curtos, motion/hero.js). Girar sem parar uma
+   camada deste tamanho custava quadros à toa: a 160 s por volta, quase não se via */
+.hero__raios {
+  left: 58%; top: 56%; width: min(124vw, 158svh); aspect-ratio: 1; translate: -50% -50%; opacity: 0.55; will-change: transform;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3CradialGradient id='r'%3E%3Cstop offset='.08' stop-color='%23fff'/%3E%3Cstop offset='.4' stop-color='%23fff' stop-opacity='.5'/%3E%3Cstop offset='.78' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cg fill='url(%23r)'%3E%3Cpath opacity='0.75' d='M100 100L100.0 0.0L105.2 0.1Z'/%3E%3Cpath opacity='0.4' d='M100 100L119.1 1.8L121.6 2.4Z'/%3E%3Cpath opacity='0.75' d='M100 100L140.7 8.6L145.4 10.9Z'/%3E%3Cpath opacity='0.4' d='M100 100L157.4 18.1L159.5 19.6Z'/%3E%3Cpath opacity='0.75' d='M100 100L174.3 33.1L177.7 37.1Z'/%3E%3Cpath opacity='0.4' d='M100 100L185.7 48.5L187.0 50.8Z'/%3E%3Cpath opacity='0.75' d='M100 100L195.1 69.1L196.6 74.1Z'/%3E%3Cpath opacity='0.4' d='M100 100L199.3 87.8L199.5 90.4Z'/%3E%3Cpath opacity='0.75' d='M100 100L199.5 110.5L198.8 115.6Z'/%3E%3Cpath opacity='0.4' d='M100 100L195.6 129.2L194.8 131.7Z'/%3E%3Cpath opacity='0.75' d='M100 100L186.6 150.0L183.9 154.5Z'/%3E%3Cpath opacity='0.4' d='M100 100L175.5 165.6L173.7 167.6Z'/%3E%3Cpath opacity='0.75' d='M100 100L158.8 180.9L154.5 183.9Z'/%3E%3Cpath opacity='0.4' d='M100 100L142.3 190.6L139.9 191.7Z'/%3E%3Cpath opacity='0.75' d='M100 100L120.8 197.8L115.6 198.8Z'/%3E%3Cpath opacity='0.4' d='M100 100L101.7 200.0L99.1 200.0Z'/%3E%3Cpath opacity='0.75' d='M100 100L79.2 197.8L74.1 196.6Z'/%3E%3Cpath opacity='0.4' d='M100 100L60.9 192.1L58.5 191.0Z'/%3E%3Cpath opacity='0.75' d='M100 100L41.2 180.9L37.1 177.7Z'/%3E%3Cpath opacity='0.4' d='M100 100L26.9 168.2L25.1 166.3Z'/%3E%3Cpath opacity='0.75' d='M100 100L13.4 150.0L10.9 145.4Z'/%3E%3Cpath opacity='0.4' d='M100 100L5.4 132.6L4.6 130.1Z'/%3E%3Cpath opacity='0.75' d='M100 100L0.5 110.5L0.1 105.2Z'/%3E%3Cpath opacity='0.4' d='M100 100L0.4 91.3L0.6 88.7Z'/%3E%3Cpath opacity='0.75' d='M100 100L4.9 69.1L6.6 64.2Z'/%3E%3Cpath opacity='0.4' d='M100 100L12.5 51.5L13.8 49.2Z'/%3E%3Cpath opacity='0.75' d='M100 100L25.7 33.1L29.3 29.3Z'/%3E%3Cpath opacity='0.4' d='M100 100L39.8 20.1L41.9 18.6Z'/%3E%3Cpath opacity='0.75' d='M100 100L59.3 8.6L64.2 6.6Z'/%3E%3Cpath opacity='0.4' d='M100 100L77.5 2.6L80.1 2.0Z'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+/* a luz que segue o mouse: um disco que anda (não um degradê repintado) */
+.hero__luz {
+  left: 50%; top: 46%; width: min(92vw, 1240px); aspect-ratio: 1; translate: -50% -50%; will-change: transform;
+  background: radial-gradient(closest-side, rgb(255 240 204 / 0.7), transparent);
+}
+@media (hover: none) { .hero__luz { display: none; } }
+/* o grão: por cima, sem modo de mistura */
+.hero__grao {
+  inset: 0; opacity: 0.16;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .25 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- o texto ---------- */
+.hero__miolo {
+  position: relative; z-index: 2; flex: none; will-change: transform;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: clamp(6px, 1.9svh, 26px) var(--margem) clamp(10px, 2svh, 24px);
+}
+/* a faixa atrás do topo (que sobre o hero não tem fundo): por cima do texto, que some por baixo dela. É da cena e
+   fecha com ela */
+.hero__faixa {
+  position: absolute; inset: 0 0 auto; z-index: 2; height: calc(var(--topo-alto) + 18px); pointer-events: none;
+  background: linear-gradient(180deg, var(--h-fundo) calc(var(--topo-alto) - 6px), transparent);
+}
+.hero__selo {
+  display: inline-flex; align-items: center; gap: 9px; height: clamp(28px, 3.9svh, 36px); padding: 0 15px 0 11px; border-radius: 100px;
+  background: rgb(255 255 255 / 0.62); border: 1px solid rgb(42 13 8 / 0.1); box-shadow: 0 8px 22px -14px rgb(42 13 8 / 0.4);
+  font: 500 clamp(12px, 1.6svh, 14px)/1 var(--sans); letter-spacing: 0.01em; color: var(--h-tinta);
+}
+.hero__selo-sol { position: relative; width: 10px; height: 10px; border-radius: 50%; background: var(--h-sol); box-shadow: 0 0 0 3px rgb(246 166 9 / 0.22); }
+.hero__selo-sol::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--h-sol); animation: hero-pulso 2.6s var(--ease) infinite; }
+@keyframes hero-pulso { 0% { transform: scale(1); opacity: 0.7; } 80%, 100% { transform: scale(3.4); opacity: 0; } }
+
+.hero__titulo {
+  position: relative; margin-top: clamp(6px, 1.6svh, 18px);
+  font: 500 var(--h1)/1.04 var(--sans); letter-spacing: -0.042em; color: var(--h-tinta);
+}
+.hero__linha { display: block; white-space: nowrap; }
+/* cada palavra na sua máscara, com folga para a perna do g e a inclinação da serifa */
+.palavra { display: inline-block; overflow: clip; vertical-align: top; padding: 0.1em 0.07em 0.24em; margin: -0.1em -0.07em -0.24em; }
+.palavra > span { display: inline-block; }
+/* "luz solar": a serifa em itálico, no amarelo do sol */
+.hero__serifa > span {
+  font: italic 400 1.12em/0.93 'Instrument Serif', 'Times New Roman', serif; letter-spacing: -0.015em; padding-right: 0.04em;
+  background: linear-gradient(96deg, var(--h-sol-fundo) 8%, #f39a00 96%); -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--h-sol-fundo);
+}
+.hero__sub {
+  max-width: 35em; margin-top: clamp(6px, 1.5svh, 16px);
+  font: 400 clamp(14px, 2svh, 18px)/1.5 var(--sans); color: var(--h-apoio); text-wrap: balance;
+}
+.hero__acoes { display: flex; justify-content: center; gap: 12px; margin-top: clamp(10px, 2.2svh, 24px); }
+.botao--grande { --alto: 72px; min-width: 268px; padding: 0 32px; font-size: 17px; }
+.hero .botao--grande { --alto: clamp(44px, 6.2svh, 58px); min-width: 0; padding: 0 28px; font-size: clamp(15px, 1.9svh, 16.5px); }
+.hero .botao--cheio { background: var(--h-tinta); color: #fff; box-shadow: 0 16px 30px -16px rgb(42 13 8 / 0.6); }
+.hero .botao--cheio svg { color: var(--marca); }
+.hero .botao--vazado { color: var(--h-tinta); border-color: rgb(42 13 8 / 0.22); background: rgb(255 255 255 / 0.35); }
+@media (hover: hover) {
+  html:not(.rolando) .hero .botao--cheio:hover svg { color: #fff; }
+  html:not(.rolando) .hero .botao--vazado:hover { background: rgb(255 255 255 / 0.8); border-color: rgb(42 13 8 / 0.5); }
+}
+
+/* os adesivos 3D das outras seções (bancada, cartões): a base e a flutuação moram aqui */
+.adesivo { position: absolute; z-index: 1; width: auto; max-width: none; pointer-events: none; }
+@keyframes flutua { 0%, 100% { translate: 0 0; } 50% { translate: 0 -0.14em; } }
+
+/* ---------- a casa ---------- */
+/* a peça da passagem: uma caixa na proporção da imagem, do tamanho que sobra embaixo do texto. A pose de repouso sai
+   destas variáveis (zero: ela já está no lugar); o motion/passagem.js leva a caixa até o cartão */
+.mascote { position: absolute; margin: 0; }
+.mascote__corpo { position: relative; width: 100%; height: 100%; }
+.mascote img { width: 100%; height: 100%; object-fit: contain; }
+.hero__casa {
+  --repouso-x: 0; --repouso-y: 0; --repouso-giro: 0;
+  position: relative; z-index: 3; flex: 1 1 0; min-height: 110px; margin: auto 0; aspect-ratio: 1840 / 1128;
+  max-height: calc(min(100vw - 2 * var(--margem), 54vw, 1040px) * 1128 / 1840);
+  pointer-events: none; font-size: clamp(10.5px, 1.5svh, 14px);
+}
+.casa__corpo { position: absolute; inset: 0; will-change: transform, opacity; }
+.casa__foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity 0.5s linear; }
+/* a tela do WebGL: 4% maior de cada lado, a folga para a imagem deslocar sem cortar (motion/casa.js) */
+.casa__tela { position: absolute; left: -4%; top: -4%; width: 108%; height: 108%; max-width: none; opacity: 0; transition: opacity 0.5s linear; }
+.hero__casa.is-viva .casa__tela { opacity: 1; }
+.hero__casa.is-viva .casa__foto { opacity: 0; }
+/* a sombra de contato embaixo do gramado */
+.casa__chao {
+  position: absolute; left: 1%; right: 1%; bottom: -5.5%; height: 17%; z-index: -1;
+  background: radial-gradient(closest-side, rgb(74 52 14 / 0.36), rgb(74 52 14 / 0.2) 38%, rgb(74 52 14 / 0.07) 70%, transparent);
+}
+/* o ponto que pulsa nos painéis */
+.casa__pulso { position: absolute; left: 49.4%; top: 9.5%; width: 0.86em; height: 0.86em; border-radius: 50%; background: #fff; box-shadow: 0 0 0 0.22em rgb(246 166 9 / 0.9), 0 0 1.2em 0.3em rgb(255 200 80 / 0.8); }
+.casa__pulso::before, .casa__pulso::after { content: ''; position: absolute; inset: -0.2em; border-radius: 50%; border: 1.5px solid rgb(255 214 120 / 0.95); animation: hero-pulso 2.8s var(--ease) infinite; }
+.casa__pulso::after { animation-delay: -1.4s; }
+
+/* ---------- as peças de interface em volta da casa ---------- */
+/* quatro camadas por peça: .hud (o lugar e a entrada), .hud__par (a profundidade com o mouse, escrita pelo
+   motion/hero.js), .hud__boia (a flutuação, cada uma no seu tempo) e .hud__cartao (o cartão, o hover e o destaque).
+   Todas numa caixa só (.hero__huds), que some inteira quando a cena fecha (motion/passagem.js) */
+.hero__huds { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.hud { position: absolute; display: block; pointer-events: auto; color: var(--h-tinta); -webkit-tap-highlight-color: transparent; }
+.hero__cena[data-fechando] .hud { pointer-events: none; }
+.hud__par, .hud__boia { display: block; }
+.hud__par { will-change: transform; }
+.hud__cartao {
+  position: relative; display: grid; gap: 0.6em; padding: 1em 1.15em; border-radius: 1.35em;
+  /* um branco quase cheio no lugar do vidro desfocado: o desfoque de fundo refaria o que está atrás a cada quadro
+     (a casa nunca para), e era o que mais pesava */
+  background: linear-gradient(158deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.8));
+  border: 1px solid rgb(255 255 255 / 0.95);
+  box-shadow: inset 0 1px 0 #fff, 0 1.9em 3.2em -1.7em rgb(42 13 8 / 0.42), 0 0.3em 0.9em -0.45em rgb(42 13 8 / 0.16);
+  transition: transform 0.6s var(--ease), box-shadow 0.6s var(--ease), opacity 0.5s var(--ease);
+}
+/* o passeio nas telas largas: a peça da vez cresce e ganha o fio do sol, as outras recuam */
+.hero__huds[data-foco] .hud:not(.is-foco) .hud__cartao { opacity: 0.45; transform: scale(0.965); }
+.hud.is-foco .hud__cartao { transform: scale(1.08); box-shadow: inset 0 1px 0 #fff, 0 0 0 2px rgb(246 166 9 / 0.6), 0 2.4em 3.4em -1.5em rgb(42 13 8 / 0.5); }
+/* o passeio nas telas estreitas: as peças ficam guardadas e aparecem uma a uma (motion/hud.js liga o .is-on) */
+.hero[data-passeio='revela'] .hud { opacity: 0; visibility: hidden; transform: translate3d(0, 18px, 0) scale(0.93); transition: opacity 0.5s var(--ease), transform 0.85s var(--ease), visibility 0s linear 0.5s; }
+.hero[data-passeio='revela'] .hud.is-on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+@media (hover: hover) {
+  html:not(.rolando) .hud:hover .hud__cartao { transform: translateY(-0.4em) scale(1.035); box-shadow: inset 0 1px 0 #fff, 0 2.6em 3.6em -1.6em rgb(42 13 8 / 0.5), 0 0.5em 1.2em -0.5em rgb(42 13 8 / 0.2); }
+}
+.hud:active .hud__cartao { transform: scale(0.98); }
+.hud:focus-visible { outline: none; }
+.hud:focus-visible .hud__cartao { outline: 2px solid var(--h-tinta); outline-offset: 3px; }
+.hud__texto { font: 400 0.93em/1.32 var(--sans); color: var(--h-apoio); white-space: nowrap; }
+.hud__texto b { font-weight: 600; color: var(--h-tinta); }
+.hud__rotulo { display: flex; align-items: center; gap: 0.5em; font: 600 0.86em/1 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--h-tinta); white-space: nowrap; }
+.hud__rotulo svg { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: var(--h-sol-fundo); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* cada peça no seu lugar (frações da caixa da casa), na sua profundidade e com a sua flutuação */
+.hud--vida { --prof: 1.5; right: 90%; top: -2%; }
+.hud--conta { --prof: 0.8; right: 98%; top: 49%; }
+.hud--geracao { --prof: 1.1; left: 92%; top: 9%; }
+.hud--zap { --prof: 1.9; left: 86%; top: 67%; }
+.hud--vida .hud__boia { animation: boia-a 6.4s ease-in-out infinite; }
+.hud--conta .hud__boia { animation: boia-b 8.2s ease-in-out -2.1s infinite; }
+.hud--geracao .hud__boia { animation: boia-c 7.3s ease-in-out -3.4s infinite; }
+.hud--zap .hud__boia { animation: boia-d 5.6s ease-in-out -1.2s infinite; }
+@keyframes boia-a { 0%, 100% { transform: translate3d(0, 0, 0) rotate(-0.6deg); } 50% { transform: translate3d(0, -0.6em, 0) rotate(0.5deg); } }
+@keyframes boia-b { 0%, 100% { transform: translate3d(0, -0.3em, 0); } 40% { transform: translate3d(0.25em, 0.3em, 0) rotate(0.6deg); } 75% { transform: translate3d(-0.15em, 0, 0); } }
+@keyframes boia-c { 0%, 100% { transform: translate3d(0, 0.25em, 0) rotate(0.5deg); } 55% { transform: translate3d(-0.2em, -0.5em, 0) rotate(-0.4deg); } }
+@keyframes boia-d { 0%, 100% { transform: translate3d(0, 0, 0); } 30% { transform: translate3d(0.15em, -0.35em, 0); } 65% { transform: translate3d(-0.1em, 0.25em, 0) rotate(-0.5deg); } }
+
+/* a vida útil: o anel que fecha enquanto o número sobe */
+.hud--vida .hud__cartao { grid-template-columns: 4.3em auto; align-items: center; column-gap: 0.9em; }
+.hud__anel { grid-area: 1 / 1; width: 4.3em; height: 4.3em; rotate: -90deg; overflow: visible; }
+.hud__anel circle { fill: none; stroke-width: 5; }
+.hud__anel-fundo { stroke: rgb(42 13 8 / 0.1); }
+.hud__anel-luz { stroke: var(--h-sol); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 6; }
+.hud__numero { grid-area: 1 / 1; place-self: center; font: 600 1.5em/1 var(--sans); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.hud__numero i { font-style: normal; color: var(--h-sol-fundo); }
+.hud--vida .hud__texto b { font-size: 1.12em; }
+
+/* a conta de luz: as barras altas de antes e as baixas, em amarelo, de depois (um desenho, sem número) */
+.hud__barras { display: flex; align-items: flex-end; gap: 0.36em; height: 3.3em; padding-right: 2.2em; }
+.hud__barras i { display: block; width: 0.9em; height: var(--h); border-radius: 0.28em 0.28em 0.12em 0.12em; background: rgb(42 13 8 / 0.16); transform-origin: 50% 100%; }
+.hud__barras i.sol { background: linear-gradient(180deg, #ffc233, var(--h-sol)); box-shadow: 0 0 0.7em -0.1em rgb(246 166 9 / 0.75); }
+
+/* do sol à tomada: o arco do dia, com o sol andando por ele */
+.hud__arco { position: relative; width: 11.4em; aspect-ratio: 160 / 70; }
+.hud__arco svg { width: 100%; height: 100%; overflow: visible; }
+.hud__arco-chao { fill: none; stroke: rgb(42 13 8 / 0.16); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 2 5; }
+.hud__arco-area { fill: rgb(246 166 9 / 0.13); stroke: none; }
+.hud__arco-linha { fill: none; stroke: var(--h-sol); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 0; }
+/* o sol percorre o arco (M10 62 Q80 -34 150 62): para os lados em passo constante e, por dentro, a subida e a descida
+   de uma parábola (as duas curvas abaixo são a saída e a entrada quadráticas exatas) */
+.hud__arco-sol, .hud__arco-sol i { position: absolute; inset: 0; display: block; }
+.hud__arco-sol { animation: hud-sol-x 9s linear infinite; }
+.hud__arco-sol i { animation: hud-sol-y 9s infinite; }
+.hud__arco-sol b {
+  position: absolute; left: 0; top: 0; width: 0.66em; height: 0.66em; margin: -0.33em 0 0 -0.33em; border-radius: 50%;
+  background: #fff; border: 0.17em solid var(--h-sol-fundo); box-shadow: 0 0 0 0.3em rgb(246 166 9 / 0.3);
+}
+@keyframes hud-sol-x { 0% { transform: translateX(6.25%); opacity: 0; } 8%, 90% { opacity: 1; } 100% { transform: translateX(93.75%); opacity: 0; } }
+@keyframes hud-sol-y {
+  0% { transform: translateY(88.57%); animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1); }
+  50% { transform: translateY(20%); animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33); }
+  100% { transform: translateY(88.57%); }
+}
+
+/* o orçamento: a pílula que leva ao formulário */
+.hud--zap .hud__cartao { grid-template-columns: auto auto auto; align-items: center; gap: 0.85em; padding: 0.7em 1.1em 0.7em 0.7em; border-radius: 100px; }
+.hud__zap { display: grid; place-items: center; width: 2.7em; height: 2.7em; border-radius: 50%; background: #1faa59; box-shadow: 0 0.5em 1em -0.4em rgb(31 170 89 / 0.8); }
+.hud__zap svg { width: 1.55em; height: 1.55em; fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.hud__seta { width: 1.3em; min-width: 1.3em; height: 1.3em; fill: none; stroke: var(--h-tinta); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.45s var(--ease); }
+@media (hover: hover) { html:not(.rolando) .hud--zap:hover .hud__seta { transform: translateX(0.25em); } }
+
+/* ---------- o topo sobre o hero claro: a marca e o menu em escuro (motion/passagem.js liga o data-claro) ---------- */
+.marca, .topo__traco { transition: color 0.4s var(--ease), background-color 0.4s var(--ease), transform 0.3s var(--ease), width 0.3s var(--ease), opacity 0.2s var(--ease); }
+html:not(.menu-aberto) .topo[data-claro] .marca { color: var(--h-tinta); }
+html:not(.menu-aberto) .topo[data-claro] .marca__a { color: var(--marca-escura); }
+html:not(.menu-aberto) .topo[data-claro] .topo__traco { background: var(--h-tinta); }
+html:not(.menu-aberto) .topo[data-claro]::after { background: rgb(42 13 8 / 0.12); }
+
+/* ---------- o cartão em que a cena fecha: deitado, na proporção da casa ---------- */
+.numeros .numeros__cartao { aspect-ratio: 1.5; max-height: calc((100cqw - 2 * var(--margem)) / 1.5); }
+
+/* ---------- a cara na tela (motion/rosto.js põe a matriz que encaixa a cara na tela) ---------- */
+.rosto { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
+.rosto svg { width: 100%; height: 100%; overflow: visible; }
+.rosto g, .rosto path, .rosto ellipse, .rosto circle { transform-box: fill-box; transform-origin: center; }
+.rosto__halo { fill: none; stroke: var(--tela-halo); stroke-width: 5; opacity: 0.32; }
+.rosto__branco { fill: var(--tela-luz); }
+.rosto__pupila { fill: #0a0e1c; transition: transform 0.18s var(--ease); }
+.rosto__brilho { fill: #fff; }
+.rosto__feliz, .rosto__sobrancelha { fill: none; stroke: var(--tela-luz); stroke-width: 4.6; stroke-linecap: round; }
+.rosto__sobrancelha { transition: transform 0.25s var(--ease); }
+.rosto__feliz { opacity: 0; transition: opacity 0.15s; }
+.rosto__sorriso { fill: var(--tela-luz); stroke: var(--tela-halo); stroke-width: 3; stroke-opacity: 0.35; paint-order: stroke; transition: transform 0.25s var(--ease), opacity 0.15s; }
+.rosto__o { fill: var(--tela-luz); stroke: var(--tela-halo); stroke-width: 3; stroke-opacity: 0.35; paint-order: stroke; opacity: 0; transform: scale(0.3); transition: transform 0.25s var(--ease), opacity 0.15s; }
+.rosto__forma { transition: transform 0.25s var(--ease); }
+.rosto__pisca { transform-origin: center; }
+/* feliz: olhos em arco, sorriso maior */
+.rosto.is-feliz .rosto__pisca { opacity: 0; }
+.rosto.is-feliz .rosto__feliz { opacity: 1; }
+.rosto.is-feliz .rosto__sorriso { transform: scale(1.12); }
+
+/* ---------- telas estreitas: ao lado do título não cabe peça nenhuma. Elas aparecem no passeio da rolagem, com a casa
+   no meio da tela: duas em cima, nos cantos do céu, e duas embaixo do gramado ---------- */
+@media (max-width: 1100px) {
+  .hero__casa { max-height: calc(min(100vw - 2 * var(--margem), 760px) * 1128 / 1840); font-size: clamp(11px, 1.6vw, 14px); }
+  .hud--vida { right: auto; left: 9.5%; top: auto; bottom: 91%; }
+  .hud--geracao { left: auto; right: 9.5%; top: auto; bottom: 99%; }
+  .hud--conta { right: auto; left: 9.5%; top: 101%; }
+  .hud--zap { left: auto; right: 9.5%; top: 107%; }
+  .hud--geracao .hud__texto, .hud__so-largo { display: none; }
+  .hud--zap .hud__texto { white-space: normal; max-width: 7.6em; }
+  .hud--zap .hud__cartao { border-radius: 1.6em; }
+  .hud--vida .hud__cartao { grid-template-columns: 3.4em auto; column-gap: 0.7em; padding: 0.7em 0.9em 0.7em 0.7em; }
+  .hud__anel { width: 3.4em; height: 3.4em; }
+  .hud__numero { font-size: 1.2em; }
+  .hud--geracao .hud__cartao { padding: 0.75em 0.9em; gap: 0.4em; }
+  .hud__arco { width: 7.6em; }
+  .hud__barras { height: 2.7em; padding-right: 1.2em; }
+}
+@media (max-width: 760px) {
+  :root { --hero-texto: 175svh; --passagem: 80svh; }
+  .hero { --h1: clamp(30px, min(10.6vw, 6.4svh), 52px); }
+  .hero__linha { white-space: normal; }
+  .hero__titulo { text-wrap: balance; }
+  .hero__raios { display: none; } /* no celular, o clarão basta */
+  .hero__sub { max-width: 23em; font-size: clamp(14px, 1.95svh, 16px); }
+  .hero__acoes { align-self: stretch; gap: 8px; }
+  .hero__acoes .botao { flex: 1 1 0; padding: 0 12px; }
+  /* o texto começa abaixo da ponta da fita, que passa do topo */
+  .hero__miolo { padding-top: 28px; padding-bottom: 14px; }
+  /* a casa: mais larga que a tela (as pontas do gramado saem), no meio do que sobra */
+  .hero__casa { max-height: calc(118vw * 1128 / 1840); font-size: clamp(11px, 3.5vw, 14px); }
+  .hud__arco { width: 7.2em; }
+}
+/* tela baixa: o subtítulo sai e a casa fica com a altura */
+@media (max-height: 760px) and (min-width: 761px), (max-height: 620px) {
+  .hero__sub { display: none; }
+}
+@media (max-width: 760px) and (max-height: 600px) {
+  .hero__selo { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud__boia, .hud__arco-sol, .casa__pulso::before, .casa__pulso::after, .hero__selo-sol::after { animation: none; }
+  .hud__arco-sol { transform: translateX(50%); } .hud__arco-sol i { transform: translateY(20%); animation: none; }
+}

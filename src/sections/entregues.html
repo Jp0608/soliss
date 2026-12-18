@@ -1,0 +1,76 @@
+    <!-- capítulo 3, entregues: a prova. Duas fichas com os dados que a própria Soliss publicou (Santa Teresa e Itaparica,
+         em Aracruz) e uma faixa de fotos de verdade das instalações entregues, recortadas dos posts "Confira mais uma
+         instalação entregue" do Instagram, cada uma com a cidade do post. A faixa anda sozinha só com a seção perto da
+         tela (motion/entregues.js), para no hover e no foco; com movimento reduzido, vira uma fila que rola com o dedo.
+         As fotos são pequenas (saíram dos posts, 400 a 500 px): quando a Soliss mandar as originais, troque em
+         public/media/entregue-*.webp. -->
+    <section class="entregues secao" id="entregues" aria-labelledby="entregues-titulo" data-nav="escuro">
+      <div class="miolo">
+        <p class="capitulo" data-entra="suave"><span>Capítulo 3</span> A prova</p>
+        <h2 class="titulo-2" id="entregues-titulo" data-entra>
+          <span class="linha"><span>Mais uma instalação</span></span>
+          <span class="linha"><span class="cor">entregue.</span></span>
+        </h2>
+        <p class="entregues__sub" data-entra="suave">Fotos de verdade, dos posts da Soliss no Instagram, cada uma com a cidade onde o sistema foi ligado.</p>
+        <div class="fichas">
+          <article class="ficha" data-ficha>
+            <div class="ficha__foto"><img src="/media/entregue-santa-teresa.webp" width="295" height="117" alt="Painéis solares num telhado de telhas, em Santa Teresa, ES" loading="lazy"></div>
+            <div class="ficha__corpo">
+              <p class="ficha__local"><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Santa Teresa · ES</p>
+              <dl class="ficha__dados">
+                <div><dt>Módulos</dt><dd>4 × 700 Wp</dd></div>
+                <div><dt>Microinversor</dt><dd>2 kW</dd></div>
+                <div><dt>Geração média estimada</dt><dd>≈ 280 kWh/mês</dd></div>
+              </dl>
+            </div>
+            <span class="ficha__selo" aria-hidden="true">Entregue</span>
+          </article>
+          <article class="ficha" data-ficha>
+            <div class="ficha__foto"><img src="/media/entregue-aracruz.webp" width="260" height="140" alt="Painéis solares num telhado de metal, no bairro Itaparica, em Aracruz, ES" loading="lazy"></div>
+            <div class="ficha__corpo">
+              <p class="ficha__local"><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Itaparica, Aracruz · ES</p>
+              <dl class="ficha__dados">
+                <div><dt>Módulos</dt><dd>13 × 610 Wp</dd></div>
+                <div><dt>Inversor</dt><dd>6 kW</dd></div>
+                <div><dt>Potência total</dt><dd>7,93 kWp</dd></div>
+              </dl>
+            </div>
+            <span class="ficha__selo" aria-hidden="true">Entregue</span>
+          </article>
+        </div>
+      </div>
+      <div class="galeria" data-galeria>
+        <ul class="galeria__trilho" aria-label="Fotos de instalações entregues">
+          <li class="foto"><figure><img src="/media/entregue-vitoria.webp" width="492" height="268" alt="Painéis solares instalados pela Soliss em Vitória, ES" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Vitória · ES</figcaption></figure></li>
+          <li class="foto"><figure><img src="/media/entregue-vila-velha.webp" width="408" height="221" alt="Painéis solares instalados pela Soliss em Vila Velha, ES" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Vila Velha · ES</figcaption></figure></li>
+          <li class="foto"><figure><img src="/media/entregue-serra-1.webp" width="430" height="232" alt="Painéis solares instalados pela Soliss em Serra, ES" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Serra · ES</figcaption></figure></li>
+          <li class="foto"><figure><img src="/media/entregue-cariacica-1.webp" width="426" height="230" alt="Painéis solares instalados pela Soliss em Cariacica, ES" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Cariacica · ES</figcaption></figure></li>
+          <li class="foto"><figure><img src="/media/entregue-viana.webp" width="517" height="281" alt="Painéis solares instalados pela Soliss em Marcílio de Noronha, Viana, ES" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Marcílio de Noronha, Viana · ES</figcaption></figure></li>
+          <li class="foto"><figure><img src="/media/entregue-fundao.webp" width="408" height="221" alt="Painéis solares instalados pela Soliss em Fundão, ES" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Fundão · ES</figcaption></figure></li>
+          <li class="foto"><figure><img src="/media/entregue-serra-2.webp" width="492" height="267" alt="Painéis solares instalados pela Soliss em Cidade Continental, Serra, ES" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Cidade Continental, Serra · ES</figcaption></figure></li>
+          <li class="foto"><figure><img src="/media/entregue-cariacica-2.webp" width="438" height="237" alt="Painéis solares instalados pela Soliss em Cariacica, ES" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Cariacica · ES</figcaption></figure></li>
+          <li class="foto"><figure><img src="/media/entregue-serra-3.webp" width="512" height="281" alt="Painéis solares instalados pela Soliss em Serra, ES" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Serra · ES</figcaption></figure></li>
+          <li class="foto"><figure><img src="/media/entregue-cariacica-3.webp" width="490" height="268" alt="Painéis solares instalados pela Soliss em Cariacica, ES" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Cariacica · ES</figcaption></figure></li>
+          <li class="foto"><figure><img src="/media/entregue-serra-4.webp" width="440" height="238" alt="Painéis solares instalados pela Soliss em Serra, ES" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Serra · ES</figcaption></figure></li>
+          <li class="foto"><figure><img src="/media/entregue-cariacica-4.webp" width="491" height="267" alt="Painéis solares instalados pela Soliss em Cariacica, ES" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Cariacica · ES</figcaption></figure></li>
+          <li class="foto"><figure><img src="/media/entregue-serra-5.webp" width="411" height="222" alt="Painéis solares instalados pela Soliss em Serra, ES" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Serra · ES</figcaption></figure></li>
+          <li class="foto" aria-hidden="true"><figure><img src="/media/entregue-vitoria.webp" width="492" height="268" alt="" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Vitória · ES</figcaption></figure></li>
+          <li class="foto" aria-hidden="true"><figure><img src="/media/entregue-vila-velha.webp" width="408" height="221" alt="" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Vila Velha · ES</figcaption></figure></li>
+          <li class="foto" aria-hidden="true"><figure><img src="/media/entregue-serra-1.webp" width="430" height="232" alt="" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Serra · ES</figcaption></figure></li>
+          <li class="foto" aria-hidden="true"><figure><img src="/media/entregue-cariacica-1.webp" width="426" height="230" alt="" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Cariacica · ES</figcaption></figure></li>
+          <li class="foto" aria-hidden="true"><figure><img src="/media/entregue-viana.webp" width="517" height="281" alt="" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Marcílio de Noronha, Viana · ES</figcaption></figure></li>
+          <li class="foto" aria-hidden="true"><figure><img src="/media/entregue-fundao.webp" width="408" height="221" alt="" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Fundão · ES</figcaption></figure></li>
+          <li class="foto" aria-hidden="true"><figure><img src="/media/entregue-serra-2.webp" width="492" height="267" alt="" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Cidade Continental, Serra · ES</figcaption></figure></li>
+          <li class="foto" aria-hidden="true"><figure><img src="/media/entregue-cariacica-2.webp" width="438" height="237" alt="" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Cariacica · ES</figcaption></figure></li>
+          <li class="foto" aria-hidden="true"><figure><img src="/media/entregue-serra-3.webp" width="512" height="281" alt="" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Serra · ES</figcaption></figure></li>
+          <li class="foto" aria-hidden="true"><figure><img src="/media/entregue-cariacica-3.webp" width="490" height="268" alt="" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Cariacica · ES</figcaption></figure></li>
+          <li class="foto" aria-hidden="true"><figure><img src="/media/entregue-serra-4.webp" width="440" height="238" alt="" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Serra · ES</figcaption></figure></li>
+          <li class="foto" aria-hidden="true"><figure><img src="/media/entregue-cariacica-4.webp" width="491" height="267" alt="" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Cariacica · ES</figcaption></figure></li>
+          <li class="foto" aria-hidden="true"><figure><img src="/media/entregue-serra-5.webp" width="411" height="222" alt="" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Serra · ES</figcaption></figure></li>
+        </ul>
+      </div>
+      <div class="miolo entregues__pe" data-entra="suave">
+        <a class="botao botao--marca botao--grande" href="#orcamento">Quero a minha <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-seta"/></svg></a>
+        <a class="botao botao--vazado botao--grande" href="https://www.instagram.com/soliss.eng/" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-insta"/></svg>Mais no Instagram</a>
+      </div>
+    </section>

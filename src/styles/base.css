@@ -1,0 +1,139 @@
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html {
+  background: var(--preto);
+  color: var(--texto);
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+body {
+  margin: 0;
+  background: var(--preto);
+  font-family: var(--sans);
+  font-size: var(--corpo);
+  line-height: 1.5;
+  overflow-x: clip;
+  cursor: default; /* seta no texto; o I de seleção só nos campos, a mão nos links e botões */
+}
+img, svg, video, canvas { display: block; max-width: 100%; }
+img { user-select: none; -webkit-user-drag: none; }
+a { color: inherit; text-decoration: none; }
+/* no toque, o toque duplo não dá zoom nos botões e nos links: o clique responde na hora */
+a, button, label, summary, [role='button'] { touch-action: manipulation; }
+button, input, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+textarea, input:is([type=text], [type=email], [type=tel], [type=search], [type=url], [type=number], [type=password], :not([type])) { cursor: text; }
+a[href], label[for] { cursor: pointer; }
+h1, h2, h3, p, ul, ol, figure, blockquote, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+::selection { background: var(--marca); color: var(--marca-texto); }
+
+/* o cursor próprio (motion/cursor.js) esconde o do sistema; só nos campos de digitar volta o I (o rádio invisível
+   por cima das pílulas do orçamento é botão: lá fica o Patch). A mesma lista do CAMPO em motion/cursor.js. */
+html.cursor-proprio, html.cursor-proprio * { cursor: none !important; }
+html.cursor-proprio :is(textarea, [contenteditable="true"], input:is([type=text], [type=email], [type=tel], [type=search], [type=url], [type=number], [type=password], :not([type]))) { cursor: text !important; }
+
+:focus-visible { outline: 2px solid var(--marca); outline-offset: 4px; border-radius: 4px; }
+
+.pular {
+  position: fixed; left: 12px; top: 12px; z-index: 200;
+  padding: 14px 18px; border-radius: 100px; background: var(--branco); color: var(--preto);
+  font: 600 14px/1 var(--sans);
+  transform: translateY(-160%); transition: transform 0.25s var(--ease);
+}
+.pular:focus-visible { transform: none; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- peças comuns ---------- */
+.secao { position: relative; padding: var(--folga) var(--margem); }
+.miolo { max-width: var(--largura); margin: 0 auto; }
+
+/* o título grande: a grotesca larga em caixa alta, centrada, duas linhas */
+.display {
+  font-family: var(--display); font-weight: 900; font-stretch: var(--largo);
+  text-transform: uppercase; line-height: 1; letter-spacing: -0.01em;
+}
+.titulo-2 {
+  font: 900 var(--h2)/1.04 var(--display); font-stretch: var(--largo);
+  text-transform: uppercase; letter-spacing: -0.01em; text-align: center; text-wrap: balance;
+}
+.titulo-2 .cor { color: var(--marca); }
+.texto { font: 400 var(--corpo)/1.55 var(--sans); }
+
+/* cartão no escuro: o degradê do preto ao carvão, fio de 1 px e canto de 25 */
+.cartao {
+  position: relative; border-radius: var(--raio);
+  background: linear-gradient(284deg, var(--cartao), var(--cartao-fim));
+  border: 1px solid var(--fio);
+}
+
+/* botão em pílula: cheio (branco que vira a cor da marca) e vazado (fio que acende) */
+.botao {
+  --alto: 52px;
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  height: var(--alto); padding: 0 26px; border-radius: 100px;
+  font: 600 16px/1 var(--sans); letter-spacing: 0.005em; white-space: nowrap;
+  transition: background-color 0.4s var(--ease), color 0.4s var(--ease), border-color 0.4s var(--ease), transform 0.2s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.botao svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.45s var(--ease); }
+.botao--cheio { background: var(--branco); color: var(--preto); }
+.botao--vazado { color: var(--branco); border: 1px solid color-mix(in srgb, var(--branco) 28%, transparent); }
+.botao--marca { background: var(--marca); color: var(--marca-texto); }
+@media (hover: hover) {
+  html:not(.rolando) .botao--cheio:hover { background: var(--marca); color: var(--marca-texto); }
+  html:not(.rolando) .botao--vazado:hover { background: color-mix(in srgb, var(--branco) 10%, transparent); border-color: color-mix(in srgb, var(--branco) 55%, transparent); }
+  html:not(.rolando) .botao--marca:hover { background: var(--branco); color: var(--preto); }
+  html:not(.rolando) .botao:hover svg { transform: translateX(3px) rotate(-12deg); }
+}
+.botao:active { transform: scale(0.97); }
+
+/* linhas de texto que entram por marco (motion/entradas.js): a máscara tem folga em cima e embaixo para acento e
+   perna de letra não serem cortados; a caixa que sobe tem a mesma folga, devolvida por margem negativa */
+.linha { display: block; overflow: clip; padding: 0.3em 0.06em 0.4em; margin: -0.3em -0.06em -0.4em; }
+.linha > span { display: inline-block; padding: 0.3em 0 0.4em; margin: -0.3em 0 -0.4em; }
+.js [data-entra] .linha > span { transform: translateY(105%); }
+.js [data-entra='suave'] { opacity: 0; }
+
+/* ---------- barra de rolagem própria (motion/scrollbar.js) ---------- */
+@media (hover: hover) and (pointer: fine) {
+  html.js { scrollbar-width: none; }
+  html.js::-webkit-scrollbar { display: none; }
+}
+.rolagem { position: fixed; top: 6px; right: 0; bottom: 6px; z-index: 180; width: 12px; pointer-events: none; }
+.rolagem.is-nada { display: none; }
+.rolagem__alca { position: absolute; top: 0; right: 0; width: 12px; pointer-events: auto; touch-action: none; }
+.rolagem__alca::after {
+  content: ''; position: absolute; top: 0; bottom: 0; right: 3px; width: 3px; border-radius: 3px;
+  background: var(--branco); opacity: 0; transition: opacity 0.35s var(--ease), width 0.25s var(--ease);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--preto) 55%, transparent);
+}
+.rolagem.is-on .rolagem__alca::after { opacity: 0.45; }
+.rolagem.is-arrasto .rolagem__alca::after { width: 6px; opacity: 0.75; }
+@media (hover: hover) { .rolagem__alca:hover::after { width: 6px; opacity: 0.75; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* só para leitor de tela */
+.sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* o capítulo da história, acima do título de cada parte: "Capítulo 2 · O caminho" */
+.capitulo {
+  display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 18px;
+  font: 600 13px/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--apoio);
+}
+.capitulo span { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: 100px; background: var(--marca); color: var(--marca-texto); font-weight: 800; }
+[data-nav='marca'] .capitulo { color: var(--marca-texto); }
+[data-nav='marca'] .capitulo span { background: var(--preto); color: var(--marca); }
+.capitulo--esq { justify-content: flex-start; }

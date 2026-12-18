@@ -1,0 +1,780 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<script type="module">
+// As cenas 3D de "Como funciona" da MV4 Energia Solar: dioramas de brinquedo que saem em oito versões, os pares de
+// antes e depois dos quatro passos. Cada passo tem a sua cena, a sua câmera e a sua cor de fundo (as versões estão no
+// fonte/render/casa.mjs):
+//   conta       a folha da conta de luz em destaque, com a casa ainda sem painéis ao fundo; depois, o celular com a
+//               foto da conta na conversa e o balão verde com o visto (fundo laranja)
+//   orcamento   a conta e, ao lado, o contorno de uma folha à espera; depois, a folha do orçamento, com o telhado
+//               com painéis desenhado e o selo verde de visto (fundo verde)
+//   instalacao  a ilha inteira com a casa: o telhado vazio e, depois, os painéis (fundo esmeralda escuro)
+//   creditos    a casinha com painéis, a conta de luz, a lâmpada e, depois, as moedas (fundo azul-marinho)
+// Nenhuma imagem tem número, valor, prazo ou percentual: as folhas só têm traços.
+// Renderizado pelo casa.mjs (Chromium sem tela): window.gera(opcoes) devolve { url (o PNG em data URL), pontos }, e
+// os pontos são lugares da cena em frações da imagem (as pilhas de moedas, os selos, o balão, os cantos dos painéis e
+// da folha), que as camadas vivas de src/sections/consertos.css usam para ficar alinhadas com o desenho.
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const q = new URLSearchParams(location.search);
+const W = +(q.get('w') || 1620), H = Math.round((W * 2) / 3);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H, false);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.append(renderer.domElement);
+const pmrem = new THREE.PMREMGenerator(renderer);
+const ambiente = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const COR = {
+  marinho: '#0b2a5b', laranja: '#f7941d', azul: '#2a8fd9', creme: '#fbf3e4', telha: '#cf5a3c', telhaFunda: '#a8432b',
+  grama: '#56b649', gramaClara: '#72cb58', terra: '#8a5a3a', terraFunda: '#6b4329', madeira: '#8b5e3c', prata: '#cfd6e2',
+};
+// barro de brinquedo: liso, com um verniz leve
+const barro = (cor, o = {}) => new THREE.MeshPhysicalMaterial({ color: cor, roughness: 0.6, clearcoat: 0.25, clearcoatRoughness: 0.5, ...o });
+const sombra = (m, lanca = true, recebe = true) => { m.castShadow = lanca; m.receiveShadow = recebe; return m; };
+const caixa = (w, h, d, r, mat) => sombra(new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 5, Math.min(r, w / 2, h / 2, d / 2)), mat));
+function rng(s) { return () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+// ---------- a câmera: uma por passo (o par de antes e depois de um passo usa a mesma) ----------
+const camera = new THREE.PerspectiveCamera(27, W / H, 1, 200);
+function poeCamera(c = {}) {
+  const alvo = new THREE.Vector3(...(c.alvo || [+(q.get('ax') || -0.05), +(q.get('ay') || 2.2), 0]));
+  const az = THREE.MathUtils.degToRad(c.az ?? +(q.get('az') || 33)), el = THREE.MathUtils.degToRad(c.el ?? +(q.get('el') || 18)), dist = c.dist ?? +(q.get('dist') || 24);
+  camera.fov = c.fov ?? 27;
+  camera.position.set(alvo.x + dist * Math.cos(el) * Math.sin(az), alvo.y + dist * Math.sin(el), alvo.z + dist * Math.cos(el) * Math.cos(az));
+  camera.lookAt(alvo);
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+}
+poeCamera();
+// um ponto do mundo a partir de um lugar da tela (-1 a 1) e da distância até a câmera: o sol fica onde o quadro
+// pede, em qualquer câmera
+const naTela = (nx, ny, dist) => {
+  const p = new THREE.Vector3(nx, ny, 0.5).unproject(camera);
+  return camera.position.clone().add(p.sub(camera.position).normalize().multiplyScalar(dist));
+};
+// e o contrário: onde um ponto do mundo cai na imagem, em frações (0 a 1) da largura e da altura
+const proj = (v) => { const p = v.clone().project(camera); return [+(0.5 + p.x / 2).toFixed(4), +(0.5 - p.y / 2).toFixed(4)]; };
+
+// ---------- o fundo: um degradê por passo (esmeralda escuro, azul-marinho, laranja, verde), com um clarão atrás ----------
+const FUNDOS = {
+  dia: { cores: ['#1f6a45', '#11452c', '#082a1a'], luz: 'rgba(150,232,120,0.36)' },
+  marinho: { cores: ['#1b4aa6', '#0f2f74', '#081a47'], luz: 'rgba(96,160,255,0.5)' },
+  laranja: { cores: ['#ffab45', '#f6830f', '#dd6400'], luz: 'rgba(255,226,150,0.6)' },
+  verde: { cores: ['#5fe36c', '#2fc546', '#1a9a36'], luz: 'rgba(214,255,190,0.55)' },
+};
+function fundo(modo, f = {}) {
+  const c = document.createElement('canvas'); c.width = 1620; c.height = 1080;
+  const g = c.getContext('2d');
+  const { cores, luz } = FUNDOS[modo];
+  const l = g.createLinearGradient(0, 0, 0, 1080);
+  l.addColorStop(0, cores[0]); l.addColorStop(0.6, cores[1]); l.addColorStop(1, cores[2]);
+  g.fillStyle = l; g.fillRect(0, 0, 1620, 1080);
+  const [lx, ly] = f.luz || [0.512, 0.48];
+  const r = g.createRadialGradient(lx * 1620, ly * 1080, 40, lx * 1620, ly * 1080, 820);
+  r.addColorStop(0, luz); r.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 1620, 1080);
+  // a sombra macia da ilha no "ar" (só no quadro em que a ilha aparece inteira)
+  const cy = f.chao === undefined ? 985 : f.chao === null ? null : f.chao * 1080;
+  if (cy !== null) {
+    const s = g.createRadialGradient(830, cy, 10, 830, cy, 520);
+    s.addColorStop(0, 'rgba(0,10,6,0.5)'); s.addColorStop(1, 'rgba(0,10,6,0)');
+    g.save(); g.translate(0, cy); g.scale(1, 0.16); g.translate(0, -cy); g.fillStyle = s; g.fillRect(0, -2000, 1620, 6000); g.restore();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// ---------- o vidro dos painéis: azul-marinho escuro com a grade das células ----------
+function texPainel() {
+  const c = document.createElement('canvas'); c.width = 320; c.height = 480;
+  const g = c.getContext('2d');
+  g.fillStyle = '#7f9fd0'; g.fillRect(0, 0, 320, 480);
+  const col = 4, lin = 6, m = 10, v = 5, cw = (320 - m * 2 - v * (col - 1)) / col, ch = (480 - m * 2 - v * (lin - 1)) / lin;
+  for (let i = 0; i < col; i++) for (let j = 0; j < lin; j++) {
+    const x = m + i * (cw + v), y = m + j * (ch + v);
+    const d = g.createLinearGradient(x, y, x + cw, y + ch);
+    d.addColorStop(0, '#16356f'); d.addColorStop(1, '#0a1b40');
+    g.fillStyle = d; g.beginPath(); g.roundRect(x, y, cw, ch, 5); g.fill();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+const TEX_PAINEL = texPainel();
+
+// ---------- peças ----------
+function ilha() {
+  const g = new THREE.Group();
+  const R = 5.2;
+  const borda = [];
+  for (let k = 1; k <= 14; k++) { const a = (k / 14) * Math.PI / 2; borda.push([R - 0.3 + Math.sin(a) * 0.3, -0.3 + Math.cos(a) * 0.3]); }
+  const perfilGrama = [[0, 0], [R - 0.3, 0], ...borda, [R, -0.5], [R - 0.06, -0.58], [0, -0.58]].map(([x, y]) => new THREE.Vector2(x, y));
+  g.add(sombra(new THREE.Mesh(new THREE.LatheGeometry(perfilGrama.reverse(), 96), barro(COR.grama, { roughness: 0.8, clearcoat: 0.1 })), false, true));
+  const perfilTerra = [[0, -0.5], [R - 0.1, -0.5], [R - 0.16, -0.8], [R - 0.6, -1.25], [R - 1.5, -1.68], [R - 3.0, -1.95], [0, -2.02]].map(([x, y]) => new THREE.Vector2(x, y));
+  g.add(sombra(new THREE.Mesh(new THREE.LatheGeometry(perfilTerra.reverse(), 96), barro(COR.terra, { roughness: 0.85, clearcoat: 0.05 })), false, false));
+  // uma faixa mais escura de terra, para a borda ler em camadas
+  const perfilFaixa = [[R - 0.58, -1.24], [R - 1.5, -1.69], [R - 3.0, -1.96], [0, -2.03]].map(([x, y]) => new THREE.Vector2(x, y));
+  const faixa = new THREE.Mesh(new THREE.LatheGeometry(perfilFaixa.reverse(), 96), barro(COR.terraFunda, { roughness: 0.9, clearcoat: 0 }));
+  faixa.scale.set(1.004, 1, 1.004); g.add(faixa);
+  return g;
+}
+
+function arvore(x, z, s = 1, cor = '#49a83e') {
+  const g = new THREE.Group();
+  const tronco = sombra(new THREE.Mesh(new THREE.CylinderGeometry(0.13 * s, 0.19 * s, 1.5 * s, 20), barro(COR.madeira)));
+  tronco.position.y = 0.75 * s; g.add(tronco);
+  const mat = barro(cor, { roughness: 0.7 });
+  for (const [dx, dy, dz, r] of [[0, 2.0, 0, 0.95], [-0.55, 1.6, 0.25, 0.62], [0.55, 1.65, -0.1, 0.66], [0.1, 1.55, 0.6, 0.5]]) {
+    const b = sombra(new THREE.Mesh(new THREE.SphereGeometry(r * s, 40, 28), mat));
+    b.position.set(dx * s, dy * s, dz * s); g.add(b);
+  }
+  g.position.set(x, 0, z);
+  return g;
+}
+function moita(x, z, s = 1, cor = '#4fb043') {
+  const g = new THREE.Group(), mat = barro(cor, { roughness: 0.7 });
+  for (const [dx, dz, r] of [[0, 0, 0.42], [0.4, 0.08, 0.3], [-0.36, 0.1, 0.27]]) {
+    const b = sombra(new THREE.Mesh(new THREE.SphereGeometry(r * s, 32, 22), mat));
+    b.position.set(dx * s, r * s * 0.7, dz * s); g.add(b);
+  }
+  g.position.set(x, 0, z);
+  return g;
+}
+
+function painel(mVidro, mMoldura) {
+  const g = new THREE.Group();
+  const w = 0.76, d = 1.1;
+  const mold = caixa(w, 0.07, d, 0.03, mMoldura);
+  g.add(mold);
+  const vidro = sombra(new THREE.Mesh(new THREE.PlaneGeometry(w - 0.07, d - 0.07), mVidro), false, true);
+  vidro.rotation.x = -Math.PI / 2; vidro.position.y = 0.037; g.add(vidro);
+  return g;
+}
+
+function janela(w, h, mVidro, mMold) {
+  const g = new THREE.Group();
+  g.add(caixa(w + 0.18, h + 0.18, 0.12, 0.05, mMold));
+  const v = new THREE.Mesh(new RoundedBoxGeometry(w, h, 0.06, 3, 0.03), mVidro); v.position.z = 0.05; g.add(v);
+  const a = caixa(0.06, h, 0.05, 0.02, mMold); a.position.z = 0.09; g.add(a);
+  const b = caixa(w, 0.06, 0.05, 0.02, mMold); b.position.z = 0.09; g.add(b);
+  const peitoril = caixa(w + 0.34, 0.09, 0.2, 0.04, mMold); peitoril.position.set(0, -h / 2 - 0.1, 0.08); g.add(peitoril);
+  return g;
+}
+
+const HX = -0.7; // o centro da casa
+const LARG = 4.6, ALT = 2.35, FUNDO = 3.3, MEIA = FUNDO / 2, SOBE = 1.42;
+const ANG = Math.atan2(SOBE, MEIA);
+function casa(o) {
+  const g = new THREE.Group();
+  const mParede = barro(COR.creme, { roughness: 0.7 });
+  const mBranco = barro('#ffffff', { roughness: 0.55 });
+  const mTelha = barro(COR.telha, { roughness: 0.55, clearcoat: 0.35 });
+  const mTelhaF = barro(COR.telhaFunda, { roughness: 0.6 });
+  const mVidro = o.janelas === 'acesas'
+    ? new THREE.MeshStandardMaterial({ color: '#ffb52e', emissive: '#ffa01a', emissiveIntensity: 0.8, roughness: 0.4 })
+    : new THREE.MeshPhysicalMaterial({ color: '#2b5c96', roughness: 0.12, clearcoat: 1, metalness: 0.1, envMapIntensity: 1.5 });
+
+  // a base e as paredes
+  const rodape = caixa(LARG + 0.16, 0.36, FUNDO + 0.16, 0.06, barro('#d9cdb8', { roughness: 0.8 }));
+  rodape.position.y = 0.18; g.add(rodape);
+  const corpo = caixa(LARG, ALT, FUNDO, 0.07, mParede); corpo.position.y = ALT / 2; g.add(corpo);
+  // as empenas (os triângulos debaixo do telhado)
+  const tri = new THREE.Shape(); tri.moveTo(-MEIA, 0); tri.lineTo(MEIA, 0); tri.lineTo(0, SOBE); tri.closePath();
+  const empena = sombra(new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: LARG - 0.02, bevelEnabled: false, curveSegments: 1 }), mParede));
+  empena.rotation.y = -Math.PI / 2; empena.position.set((LARG - 0.02) / 2, ALT - 0.02, 0); g.add(empena);
+
+  // o telhado: duas placas grossas e arredondadas, a cumeeira e as fiadas de telha
+  const beiral = 0.5, comp = LARG + 0.8, larg = Math.hypot(MEIA, SOBE) + beiral, esp = 0.22;
+  const aguas = [];
+  for (const lado of [1, -1]) {
+    const placa = caixa(comp, esp, larg, 0.08, mTelha);
+    const d = new THREE.Vector3(0, -Math.sin(ANG), lado * Math.cos(ANG)), n = new THREE.Vector3(0, Math.cos(ANG), lado * Math.sin(ANG));
+    placa.position.set(0, ALT + SOBE, 0).addScaledVector(d, larg / 2 - 0.04).addScaledVector(n, esp / 2 - 0.02);
+    placa.rotation.x = lado * ANG;
+    for (let k = 1; k <= 6; k++) {
+      const fiada = sombra(new THREE.Mesh(new THREE.CapsuleGeometry(0.035, comp - 0.12, 6, 12), mTelhaF), false, true);
+      fiada.rotation.z = Math.PI / 2; fiada.position.set(0, esp / 2, -larg / 2 + (k * larg) / 7);
+      placa.add(fiada);
+    }
+    g.add(placa); aguas.push(placa);
+  }
+  const cume = sombra(new THREE.Mesh(new THREE.CapsuleGeometry(0.17, comp - 0.2, 8, 20), mTelhaF));
+  cume.rotation.z = Math.PI / 2; cume.position.set(0, ALT + SOBE + 0.1, 0); g.add(cume);
+
+  // a chaminé, na água de trás
+  const cham = caixa(0.6, 1.25, 0.6, 0.06, mParede); cham.position.set(-1.45, ALT + SOBE - 0.05, -0.8); g.add(cham);
+  const chamTopo = caixa(0.76, 0.18, 0.76, 0.06, mTelhaF); chamTopo.position.set(-1.45, ALT + SOBE + 0.6, -0.8); g.add(chamTopo);
+
+  // os painéis na água da frente: 2 × 5, alinhados
+  if (o.paineis) {
+    const mPV = new THREE.MeshPhysicalMaterial({ map: TEX_PAINEL, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.08, metalness: 0.15, envMapIntensity: 1.5 });
+    const mMold = new THREE.MeshPhysicalMaterial({ color: COR.prata, roughness: 0.3, metalness: 0.75, clearcoat: 0.5 });
+    const col = 5, lin = 2, w = 0.76, d = 1.1, vx = 0.07, vz = 0.07;
+    const tx = col * w + (col - 1) * vx, tz = lin * d + (lin - 1) * vz;
+    for (let i = 0; i < col; i++) for (let j = 0; j < lin; j++) {
+      const p = painel(mPV, mMold);
+      p.position.set(-tx / 2 + w / 2 + i * (w + vx), esp / 2 + 0.11, -tz / 2 + d / 2 + j * (d + vz) + 0.06);
+      aguas[0].add(p);
+    }
+    g.userData.cantos = [[-tx / 2, -tz / 2 + 0.06], [tx / 2, -tz / 2 + 0.06], [tx / 2, tz / 2 + 0.06], [-tx / 2, tz / 2 + 0.06]].map(([x, z]) => aguas[0].localToWorld.bind(aguas[0], new THREE.Vector3(x, esp / 2 + 0.16, z)));
+    // os trilhos por baixo
+    for (const z of [-0.55, 0.0, 0.62]) {
+      const tr = caixa(tx + 0.1, 0.06, 0.07, 0.02, mMold); tr.position.set(0, esp / 2 + 0.05, z + 0.06); aguas[0].add(tr);
+    }
+  }
+
+  // a frente: duas janelas e a porta, com o degrau e o toldo
+  const mPorta = barro(COR.azul, { roughness: 0.4, clearcoat: 0.6 });
+  for (const x of [-1.45, -0.2]) { const j = janela(0.82, 0.86, mVidro, mBranco); j.position.set(x, 1.38, MEIA + 0.02); g.add(j); }
+  const batente = caixa(1.06, 1.76, 0.12, 0.06, mBranco); batente.position.set(1.3, 1.2, MEIA + 0.02); g.add(batente);
+  const porta = caixa(0.86, 1.62, 0.1, 0.05, mPorta); porta.position.set(1.3, 1.17, MEIA + 0.07); g.add(porta);
+  const visor = new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.38, 0.05, 3, 0.03), mVidro); visor.position.set(1.3, 1.6, MEIA + 0.12); g.add(visor);
+  const macaneta = sombra(new THREE.Mesh(new THREE.SphereGeometry(0.065, 20, 14), barro(COR.laranja, { roughness: 0.3, clearcoat: 0.8 })));
+  macaneta.position.set(1.02, 1.12, MEIA + 0.15); g.add(macaneta);
+  const degrau = caixa(1.4, 0.2, 0.62, 0.06, barro('#d9cdb8', { roughness: 0.8 })); degrau.position.set(1.3, 0.1, MEIA + 0.36); g.add(degrau);
+  const toldo = caixa(1.36, 0.1, 0.5, 0.04, mTelha); toldo.position.set(1.3, 2.16, MEIA + 0.2); toldo.rotation.x = 0.32; g.add(toldo);
+
+  // a empena da direita: a janela redonda lá em cima, o inversor e o medidor
+  const X = LARG / 2;
+  const aro = sombra(new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.085, 16, 40), mBranco)); aro.rotation.y = Math.PI / 2; aro.position.set(X + 0.02, ALT + 0.45, 0); g.add(aro);
+  const olho = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.06, 40), mVidro); olho.rotation.z = Math.PI / 2; olho.position.set(X + 0.02, ALT + 0.45, 0); g.add(olho);
+  const jl = janela(0.74, 0.8, mVidro, mBranco); jl.rotation.y = Math.PI / 2; jl.position.set(X + 0.02, 1.38, -0.75); g.add(jl);
+  // o inversor: a caixa branca com a faixa laranja e a luzinha
+  const inv = new THREE.Group();
+  inv.add(caixa(0.16, 0.74, 0.56, 0.05, mBranco));
+  const fx = caixa(0.04, 0.12, 0.46, 0.02, barro(COR.laranja, { roughness: 0.35 })); fx.position.set(0.075, 0.2, 0); inv.add(fx);
+  const led = new THREE.Mesh(new THREE.SphereGeometry(0.035, 14, 10), new THREE.MeshStandardMaterial({ color: '#7dffb0', emissive: '#3bff8a', emissiveIntensity: o.paineis ? 2.5 : 0 }));
+  led.position.set(0.085, -0.2, 0.14); inv.add(led);
+  inv.position.set(X + 0.08, 1.32, 0.42); if (o.paineis) g.add(inv);
+  // o medidor: a caixa cinza com o visor redondo
+  const med = new THREE.Group();
+  med.add(caixa(0.16, 0.5, 0.42, 0.05, barro('#aab4c4', { roughness: 0.45 })));
+  const vis = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.05, 28), new THREE.MeshPhysicalMaterial({ color: '#e9f1ff', roughness: 0.1, clearcoat: 1 }));
+  vis.rotation.z = Math.PI / 2; vis.position.set(0.08, 0.05, 0); med.add(vis);
+  med.position.set(X + 0.08, 1.26, 1.18); g.add(med);
+  // o conduíte dos painéis até o inversor
+  if (o.paineis) {
+    const cano = sombra(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.0, 12), barro('#c9d0da')));
+    cano.position.set(X + 0.05, 2.18, 0.42); g.add(cano);
+  }
+
+  g.position.set(HX, 0, -0.35);
+  return g;
+}
+
+const POSTE = new THREE.Vector3(4.25, 0, -1.75), POSTE_ALTO = 4.3;
+function fio(a, b, barriga, raio = 0.022) {
+  const m = a.clone().lerp(b, 0.5); m.y -= barriga;
+  const c = new THREE.QuadraticBezierCurve3(a, m, b);
+  return sombra(new THREE.Mesh(new THREE.TubeGeometry(c, 40, raio, 8), new THREE.MeshStandardMaterial({ color: '#1c2a44', roughness: 0.6 })), true, false);
+}
+function poste() {
+  const g = new THREE.Group();
+  const mMad = barro(COR.madeira, { roughness: 0.7 });
+  const p = sombra(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, POSTE_ALTO, 20), mMad)); p.position.set(POSTE.x, POSTE_ALTO / 2, POSTE.z); g.add(p);
+  const topo = sombra(new THREE.Mesh(new THREE.SphereGeometry(0.12, 18, 12), mMad)); topo.position.set(POSTE.x, POSTE_ALTO, POSTE.z); g.add(topo);
+  const braco = caixa(0.14, 0.14, 1.3, 0.04, mMad); braco.position.set(POSTE.x, POSTE_ALTO - 0.45, POSTE.z); g.add(braco);
+  const mIso = barro('#ffffff', { roughness: 0.3, clearcoat: 0.8 });
+  const pontas = [];
+  for (const dz of [-0.5, 0.5]) {
+    const i = sombra(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.2, 14), mIso)); i.position.set(POSTE.x, POSTE_ALTO - 0.3, POSTE.z + dz); g.add(i);
+    pontas.push(new THREE.Vector3(POSTE.x, POSTE_ALTO - 0.2, POSTE.z + dz));
+  }
+  // a base de pedrinhas
+  const base = sombra(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.36, 0.14, 24), barro('#b9b2a6'))); base.position.set(POSTE.x, 0.07, POSTE.z); g.add(base);
+  // o fio até a casa (a empena da direita) e os dois que seguem para fora do quadro
+  const naCasa = new THREE.Vector3(HX + LARG / 2 + 0.06, 2.72, -0.35 + 1.18);
+  g.add(fio(pontas[0], naCasa, 0.32));
+  const gancho = sombra(new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10), mIso)); gancho.position.copy(naCasa); g.add(gancho);
+  g.add(fio(naCasa, new THREE.Vector3(naCasa.x + 0.03, 1.55, naCasa.z), -0.0, 0.02));
+  for (const pt of pontas) g.add(fio(pt, new THREE.Vector3(pt.x + 11, POSTE_ALTO - 0.4, pt.z - 5.5), 0.8));
+  return g;
+}
+
+// o sol: a bola laranja com os raios gordinhos, virada para a câmera
+function sol() {
+  const g = new THREE.Group();
+  const m = new THREE.MeshStandardMaterial({ color: '#ffb321', emissive: '#f7801d', emissiveIntensity: 0.55, roughness: 0.45 });
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(1.0, 56, 40), m));
+  const mr = new THREE.MeshStandardMaterial({ color: '#ffa41f', emissive: '#f7801d', emissiveIntensity: 0.5, roughness: 0.45 });
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    const r = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.34, 8, 18), mr);
+    r.position.set(Math.cos(a) * 1.55, Math.sin(a) * 1.55, 0); r.rotation.z = a - Math.PI / 2;
+    g.add(r);
+  }
+  return g;
+}
+const LUGAR_SOL = new THREE.Vector3(-6.6, 5.5, -1.6), ESCALA_SOL = 0.8;
+
+// as setas: um arco gordinho em três traços com a ponta no fim, ao longo de uma curva (lê de longe e em tamanho pequeno)
+function setas(curva, forca = 1, cor = ['#ff8a12', '#f06a00']) {
+  const g = new THREE.Group();
+  const m = new THREE.MeshStandardMaterial({ color: cor[0], emissive: cor[1], emissiveIntensity: 0.42, roughness: 0.35 });
+  const raio = 0.115 * forca;
+  const parte = (t0, t1) => {
+    const pts = []; for (let k = 0; k <= 24; k++) pts.push(curva.getPointAt(t0 + ((t1 - t0) * k) / 24));
+    const c = new THREE.CatmullRomCurve3(pts);
+    g.add(sombra(new THREE.Mesh(new THREE.TubeGeometry(c, 48, raio, 16), m), true, false));
+    for (const p of [pts[0], pts[24]]) { const e = sombra(new THREE.Mesh(new THREE.SphereGeometry(raio, 18, 12), m), true, false); e.position.copy(p); g.add(e); }
+  };
+  parte(0.0, 0.2); parte(0.3, 0.5); parte(0.6, 0.79);
+  // a ponta: um triângulo gordinho de cantos redondos, sempre de frente para a câmera (lê em qualquer direção)
+  const alto = 0.86 * (0.55 + 0.45 * forca), meia = 0.46 * (0.5 + 0.5 * forca), r = 0.09;
+  const f = new THREE.Shape();
+  f.moveTo(alto / 2 - r, r * 0.9); f.quadraticCurveTo(alto / 2, 0, alto / 2 - r, -r * 0.9);
+  f.lineTo(-alto / 2 + r * 0.6, -meia + r * 0.4); f.quadraticCurveTo(-alto / 2, -meia, -alto / 2, -meia + r);
+  f.lineTo(-alto / 2, meia - r); f.quadraticCurveTo(-alto / 2, meia, -alto / 2 + r * 0.6, meia - r * 0.4);
+  f.closePath();
+  const geo = new THREE.ExtrudeGeometry(f, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 6, curveSegments: 10 });
+  geo.translate(0, 0, -0.06);
+  const ponta = sombra(new THREE.Mesh(geo, m), true, false);
+  const fim = curva.getPointAt(0.955), tg = curva.getTangentAt(0.955).normalize();
+  const ver = camera.position.clone().sub(fim).normalize();
+  const x = tg.clone().addScaledVector(ver, -tg.dot(ver)).normalize();
+  const y = new THREE.Vector3().crossVectors(ver, x).normalize();
+  ponta.matrixAutoUpdate = false;
+  ponta.matrix.makeBasis(x, y, ver).setPosition(fim);
+  g.add(ponta);
+  return g;
+}
+// a moeda com o "+" (o crédito)
+function moeda() {
+  const g = new THREE.Group();
+  const m = new THREE.MeshPhysicalMaterial({ color: '#ffc531', emissive: '#f79a1d', emissiveIntensity: 0.35, roughness: 0.3, metalness: 0.35, clearcoat: 0.7 });
+  const disco = sombra(new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.16, 56), m), true, false); disco.rotation.x = Math.PI / 2; g.add(disco);
+  const aro = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.05, 14, 56), new THREE.MeshPhysicalMaterial({ color: '#ffdb6e', emissive: '#f7a61d', emissiveIntensity: 0.3, roughness: 0.3, metalness: 0.3 }));
+  aro.position.z = 0.08; g.add(aro);
+  const mb = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#fff3d6', emissiveIntensity: 0.4, roughness: 0.4 });
+  const a = new THREE.Mesh(new RoundedBoxGeometry(0.58, 0.16, 0.1, 4, 0.05), mb); a.position.z = 0.1; g.add(a);
+  const b = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.58, 0.1, 4, 0.05), mb); b.position.z = 0.1; g.add(b);
+  return g;
+}
+
+// ---------- as peças do dinheiro (o passo dos créditos): a conta de luz, as moedas e a base ----------
+// o raio (o mesmo desenho do ícone), como forma para extrudar
+function formaRaio(t = 1) {
+  const pts = [[13, 2], [4, 14], [11, 14], [10, 22], [19, 10], [12, 10]].map(([x, y]) => [(x - 11.5) * t / 20, (12 - y) * t / 20]);
+  const f = new THREE.Shape(); f.moveTo(...pts[0]); for (const pt of pts.slice(1)) f.lineTo(...pt); f.closePath();
+  return f;
+}
+function raio3d(t, mat, esp = 0.05) {
+  const geo = new THREE.ExtrudeGeometry(formaRaio(t), { depth: esp, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 3 });
+  return sombra(new THREE.Mesh(geo, mat), true, false);
+}
+// a conta de luz: uma folha em pé, com a faixa laranja e o raio, as linhas de texto (só traços), o desenho das barras
+// e o selo redondo (cinza; verde com o "+" quando o crédito entra; sem selo nos passos da conta e do orçamento).
+// barras 'altas': a conta de hoje, com as cinco barras laranja subindo. Nenhum número, nenhum valor.
+function conta({ credito = false, selo: comSelo = true, barras = 'padrao' } = {}) {
+  const g = new THREE.Group(), z = 0.075;
+  const folha = caixa(2.8, 3.8, 0.13, 0.12, barro('#fffaf0', { roughness: 0.75, clearcoat: 0.1 })); folha.position.y = 1.9; g.add(folha);
+  const mLar = barro(COR.laranja, { roughness: 0.4, clearcoat: 0.5 }), mBranco = barro('#ffffff', { roughness: 0.5 });
+  const mLinha = barro('#c5cfdf', { roughness: 0.6, clearcoat: 0.1 }), mMar = barro('#17366f', { roughness: 0.5 });
+  const faixa = caixa(2.36, 0.74, 0.07, 0.14, mLar); faixa.position.set(0, 3.27, z); g.add(faixa);
+  const rr = raio3d(0.62, mBranco); rr.position.set(-0.82, 3.27, z + 0.035); g.add(rr);
+  for (const [x, w] of [[0.2, 1.1], [0.02, 0.74]]) { const l = caixa(w, 0.11, 0.05, 0.05, mBranco); l.position.set(-0.35 + w / 2 + (x ? 0 : 0), 3.27 + (w > 1 ? 0.13 : -0.13), z + 0.035); g.add(l); }
+  // as linhas: um título escuro e traços cinza
+  const linha = (x, y, w, mat = mLinha, h = 0.11) => { const l = caixa(w, h, 0.05, 0.05, mat); l.position.set(-1.18 + x + w / 2, y, z); g.add(l); };
+  linha(0, 2.62, 1.3, mMar, 0.14); linha(1.55, 2.62, 0.8);
+  linha(0, 2.3, 2.36); linha(0, 2.06, 1.9); linha(0, 1.82, 2.16);
+  // as barras: três altas, cinza, e duas baixas, laranja (o mesmo desenho da peça do hero: sem número)
+  const alturas = barras === 'altas' ? [[0.5, mLar], [0.62, mLar], [0.72, mLar], [0.84, mLar], [0.98, mLar]] : [[0.86, mLinha], [0.78, mLinha], [0.82, mLinha], [0.44, mLar], [0.3, mLar]];
+  alturas.forEach(([h, mat], i) => {
+    const b = caixa(0.2, h, 0.06, 0.05, mat); b.position.set(-1.07 + i * 0.29, 0.5 + h / 2, z); g.add(b);
+  });
+  linha(0, 0.4, 1.4, mLinha, 0.05);
+  if (barras === 'altas') { linha(1.55, 1.2, 0.8); linha(1.55, 0.96, 0.6); linha(1.55, 0.72, 0.8, mMar, 0.13); }
+  // o selo: a argola cinza de espera; com o crédito, o disco verde com o "+"
+  const selo = new THREE.Group(); selo.position.set(0.72, 1.0, z);
+  if (!comSelo) { /* sem selo */ } else if (credito) {
+    const d = sombra(new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.47, 0.09, 48), barro('#24b866', { roughness: 0.4, clearcoat: 0.6 })), true, false); d.rotation.x = Math.PI / 2; selo.add(d);
+    const a = caixa(0.5, 0.14, 0.07, 0.05, mBranco); a.position.z = 0.05; selo.add(a);
+    const b = caixa(0.14, 0.5, 0.07, 0.05, mBranco); b.position.z = 0.05; selo.add(b);
+  } else {
+    selo.add(sombra(new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.055, 14, 48), mLinha), false, false));
+  }
+  g.add(selo);
+  // o pé: um calço atrás, para a folha ficar em pé inclinada
+  const pe = caixa(1.5, 1.6, 0.12, 0.06, barro('#e6dcc8', { roughness: 0.8 })); pe.position.set(0, 0.86, -0.42); pe.rotation.x = 0.42; g.add(pe);
+  folha.userData.topo = new THREE.Vector3(0.72, 1.0, z + 0.1);
+  g.userData.selo = selo;
+  return g;
+}
+// uma pilha de moedas douradas, a de cima com o raio; devolve também o meio do topo
+function pilha(n, semente = 1) {
+  const g = new THREE.Group(), a = rng(semente), R = 0.52, Hm = 0.17;
+  const m1 = new THREE.MeshPhysicalMaterial({ color: '#ffc531', emissive: '#f79a1d', emissiveIntensity: 0.22, roughness: 0.3, metalness: 0.4, clearcoat: 0.7 });
+  const m2 = new THREE.MeshPhysicalMaterial({ color: '#ffd45e', emissive: '#f7a61d', emissiveIntensity: 0.2, roughness: 0.28, metalness: 0.4, clearcoat: 0.7 });
+  for (let i = 0; i < n; i++) {
+    const c = sombra(new THREE.Mesh(new THREE.CylinderGeometry(R, R, Hm - 0.02, 56), i % 2 ? m2 : m1));
+    c.position.set((a() - 0.5) * 0.09, Hm / 2 + i * Hm, (a() - 0.5) * 0.09); g.add(c);
+    const aro = new THREE.Mesh(new THREE.TorusGeometry(R - 0.07, 0.03, 10, 56), m2); aro.rotation.x = Math.PI / 2; aro.position.set(c.position.x, c.position.y + Hm / 2 - 0.01, c.position.z); g.add(aro);
+  }
+  const topo = n * Hm;
+  const r = raio3d(0.52, new THREE.MeshPhysicalMaterial({ color: '#fff3c4', emissive: '#ffd45e', emissiveIntensity: 0.3, roughness: 0.35 }), 0.03);
+  r.rotation.x = -Math.PI / 2; r.rotation.z = 0.3; r.position.set(0, topo - 0.005, 0); g.add(r);
+  g.userData.topo = new THREE.Vector3(0, topo, 0);
+  return g;
+}
+// a lâmpada acesa (o lado "usando": a energia gasta na hora), em pé no bocal
+function lampada() {
+  const g = new THREE.Group();
+  const mMetal = new THREE.MeshPhysicalMaterial({ color: '#b9c2d0', roughness: 0.35, metalness: 0.7, clearcoat: 0.4 });
+  const pe = sombra(new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.7, 0.16, 48), barro('#17366f', { roughness: 0.5 }))); pe.position.y = 0.08; g.add(pe);
+  const bocal = sombra(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.38, 0.62, 32), mMetal)); bocal.position.y = 0.47; g.add(bocal);
+  for (const y of [0.3, 0.47, 0.64]) { const a = new THREE.Mesh(new THREE.TorusGeometry(0.37, 0.035, 10, 40), mMetal); a.rotation.x = Math.PI / 2; a.position.y = y; g.add(a); }
+  const mLuz = new THREE.MeshStandardMaterial({ color: '#ffd76a', emissive: '#ffb321', emissiveIntensity: 1.0, roughness: 0.35 });
+  const colo = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.33, 0.5, 32), mLuz); colo.position.y = 0.98; g.add(colo);
+  const bulbo = new THREE.Mesh(new THREE.SphereGeometry(0.82, 48, 32), mLuz); bulbo.position.y = 1.72; g.add(bulbo);
+  // os risquinhos de luz em volta, virados para a câmera
+  const raios = new THREE.Group(); raios.position.y = 1.72;
+  for (let i = 0; i < 7; i++) {
+    const a = (-0.25 + i / 6 * 1.5) * Math.PI;
+    const r = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.26, 6, 12), mLuz);
+    r.position.set(Math.cos(a) * 1.28, Math.sin(a) * 1.28, 0); r.rotation.z = a - Math.PI / 2; raios.add(r);
+  }
+  g.add(raios); g.userData.raios = raios;
+  const luz = new THREE.PointLight('#ffc75a', 5, 6, 1.8); luz.position.y = 1.9; g.add(luz);
+  return g;
+}
+// a base redonda da cena do dinheiro: um disco creme com o friso laranja
+function base() {
+  const g = new THREE.Group(), R = 5.5;
+  const perfil = [[0, 0], [R - 0.25, 0], [R - 0.08, -0.07], [R, -0.25], [R, -0.62], [R - 0.2, -0.8], [0, -0.8]].map(([x, y]) => new THREE.Vector2(x, y));
+  g.add(sombra(new THREE.Mesh(new THREE.LatheGeometry(perfil.reverse(), 96), barro('#fbf3e4', { roughness: 0.8, clearcoat: 0.1 })), false, true));
+  const friso = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.012, R + 0.012, 0.16, 96, 1, true), barro(COR.laranja, { roughness: 0.45 }));
+  friso.position.y = -0.43; g.add(friso);
+  return g;
+}
+// ---------- as peças dos passos da conta e do orçamento: o visto, o balão, o celular e a folha do orçamento ----------
+// o visto: dois traços gordinhos brancos, com o vértice embaixo
+function visto(t = 1, mat = barro('#ffffff', { roughness: 0.45 })) {
+  const g = new THREE.Group(), r = 0.1 * t;
+  const a = sombra(new THREE.Mesh(new THREE.CapsuleGeometry(r, 0.34 * t, 8, 16), mat), true, false); a.position.set(-0.33 * t, -0.1 * t, 0); a.rotation.z = Math.PI / 4; g.add(a);
+  const b = sombra(new THREE.Mesh(new THREE.CapsuleGeometry(r, 0.86 * t, 8, 16), mat), true, false); b.position.set(0.17 * t, 0.08 * t, 0); b.rotation.z = -Math.PI / 4; g.add(b);
+  return g;
+}
+// o balão de conversa verde com o visto (a mensagem enviada). Só a forma: nenhum logotipo.
+function balao() {
+  const g = new THREE.Group(), m = barro('#22c55e', { roughness: 0.35, clearcoat: 0.7 });
+  g.add(caixa(2.5, 1.7, 0.34, 0.5, m));
+  const f = new THREE.Shape(); f.moveTo(-0.95, -0.62); f.lineTo(-1.32, -1.36); f.lineTo(-0.2, -0.74); f.closePath();
+  const rabo = new THREE.ExtrudeGeometry(f, { depth: 0.2, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 5 }); rabo.translate(0, 0, -0.1);
+  g.add(sombra(new THREE.Mesh(rabo, m), true, false));
+  const v = visto(1.05); v.position.set(0, 0, 0.2); g.add(v);
+  return g;
+}
+// a tela do celular: a conversa com a foto da conta de luz enviada (um desenho, sem palavra nem número)
+function texCelular() {
+  const c = document.createElement('canvas'); c.width = 360; c.height = 740;
+  const g = c.getContext('2d');
+  const rr = (x, y, w, h, r, cor) => { g.fillStyle = cor; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+  g.fillStyle = '#e7f3e6'; g.fillRect(0, 0, 360, 740);
+  g.fillStyle = '#15803d'; g.fillRect(0, 0, 360, 104);
+  g.fillStyle = '#d9f5df'; g.beginPath(); g.arc(54, 58, 26, 0, 7); g.fill();
+  rr(96, 40, 150, 14, 7, '#ffffff'); rr(96, 64, 96, 10, 5, 'rgba(255,255,255,0.6)');
+  // a mensagem recebida (branca) e a enviada (verde) com a foto da conta
+  rr(22, 132, 190, 62, 18, '#ffffff'); rr(40, 150, 130, 10, 5, '#c5cfdf'); rr(40, 168, 86, 10, 5, '#c5cfdf');
+  rr(96, 224, 244, 366, 22, '#c9f7c2');
+  rr(112, 240, 212, 300, 12, '#fffaf0');
+  rr(126, 254, 184, 54, 12, '#f7941d'); rr(176, 268, 96, 9, 4, '#ffffff'); rr(176, 285, 62, 8, 4, '#ffffff');
+  g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(152, 262); g.lineTo(138, 284); g.lineTo(149, 284); g.lineTo(146, 300); g.lineTo(162, 277); g.lineTo(151, 277); g.closePath(); g.fill();
+  rr(126, 326, 110, 11, 5, '#17366f'); rr(126, 348, 184, 9, 4, '#c5cfdf'); rr(126, 366, 150, 9, 4, '#c5cfdf'); rr(126, 384, 170, 9, 4, '#c5cfdf');
+  [44, 56, 66, 78, 92].forEach((h, i) => rr(130 + i * 26, 516 - h, 18, h, 5, '#f7941d'));
+  rr(126, 522, 130, 5, 2, '#c5cfdf');
+  // os dois vistos da mensagem entregue
+  g.strokeStyle = '#3b9be0'; g.lineWidth = 5; g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const dx of [0, 14]) { g.beginPath(); g.moveTo(278 + dx, 566); g.lineTo(286 + dx, 574); g.lineTo(302 + dx, 556); g.stroke(); }
+  rr(96, 612, 150, 46, 18, '#c9f7c2'); rr(114, 630, 96, 10, 5, '#7fbf86');
+  rr(18, 678, 262, 46, 23, '#ffffff'); g.fillStyle = '#22c55e'; g.beginPath(); g.arc(318, 701, 24, 0, 7); g.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+// o celular em pé, com a conversa na tela; a origem é o pé
+function celular() {
+  const g = new THREE.Group(), w = 1.62, h = 3.3;
+  const corpo = caixa(w, h, 0.2, 0.24, new THREE.MeshPhysicalMaterial({ color: '#171b20', roughness: 0.3, metalness: 0.3, clearcoat: 0.9 })); corpo.position.y = h / 2; g.add(corpo);
+  const tex = texCelular();
+  const tela = new THREE.Mesh(new THREE.ShapeGeometry(retRedondo(w - 0.16, h - 0.16, 0.18), 12), new THREE.MeshStandardMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.42, roughness: 0.35 }));
+  // as coordenadas de textura da forma vão de -w/2 a w/2: acerta para 0 a 1
+  const uv = tela.geometry.attributes.uv, pos = tela.geometry.attributes.position;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / (w - 0.16) + 0.5, pos.getY(i) / (h - 0.16) + 0.5);
+  tela.position.set(0, h / 2, 0.102); g.add(tela);
+  const pe = caixa(1.0, 1.5, 0.12, 0.06, barro('#2a3038', { roughness: 0.6 })); pe.position.set(0, 0.8, -0.46); pe.rotation.x = 0.46; g.add(pe);
+  g.userData.alto = h;
+  return g;
+}
+function retRedondo(w, h, r, n = 10) {
+  const f = new THREE.Shape(), x = -w / 2, y = -h / 2;
+  f.moveTo(x + r, y); f.lineTo(x + w - r, y); f.absarc(x + w - r, y + r, r, -Math.PI / 2, 0); f.lineTo(x + w, y + h - r); f.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2);
+  f.lineTo(x + r, y + h); f.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); f.lineTo(x, y + r); f.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5);
+  return f;
+}
+// a folha do orçamento: a faixa verde com o sol, o desenho de uma casa com painéis no telhado, três linhas com
+// marcador e o selo verde de visto. Só traços: nenhum número, nenhum valor.
+function orcamento() {
+  const g = new THREE.Group(), z = 0.075;
+  const folha = caixa(2.8, 3.8, 0.13, 0.12, barro('#fffaf0', { roughness: 0.75, clearcoat: 0.1 })); folha.position.y = 1.9; g.add(folha);
+  const mVerde = barro('#22b455', { roughness: 0.4, clearcoat: 0.5 }), mBranco = barro('#ffffff', { roughness: 0.5 });
+  const mLinha = barro('#c5cfdf', { roughness: 0.6, clearcoat: 0.1 }), mMar = barro('#17366f', { roughness: 0.5 });
+  const faixa = caixa(2.36, 0.74, 0.07, 0.14, mVerde); faixa.position.set(0, 3.27, z); g.add(faixa);
+  const solz = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.06, 32), mBranco); solz.rotation.x = Math.PI / 2; solz.position.set(-0.82, 3.27, z + 0.04); g.add(solz);
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2, r = caixa(0.05, 0.1, 0.05, 0.02, mBranco); r.position.set(-0.82 + Math.cos(a) * 0.27, 3.27 + Math.sin(a) * 0.27, z + 0.04); r.rotation.z = a - Math.PI / 2; g.add(r); }
+  for (const [w, dy] of [[1.1, 0.13], [0.74, -0.13]]) { const l = caixa(w, 0.11, 0.05, 0.05, mBranco); l.position.set(-0.35 + w / 2, 3.27 + dy, z + 0.035); g.add(l); }
+  // o desenho: a parede, a porta, a janela e o telhado com os oito painéis
+  const parede = caixa(1.56, 0.6, 0.05, 0.05, barro('#eadcc0', { roughness: 0.7 })); parede.position.set(0, 1.62, z); g.add(parede);
+  const porta = caixa(0.26, 0.42, 0.05, 0.04, barro(COR.laranja, { roughness: 0.4 })); porta.position.set(0.38, 1.53, z + 0.02); g.add(porta);
+  const jan = caixa(0.32, 0.26, 0.05, 0.04, barro('#2b5c96', { roughness: 0.2, clearcoat: 0.8 })); jan.position.set(-0.32, 1.66, z + 0.02); g.add(jan);
+  const tr = new THREE.Shape(); tr.moveTo(-1.08, 1.9); tr.lineTo(1.08, 1.9); tr.lineTo(0.72, 2.78); tr.lineTo(-0.72, 2.78); tr.closePath();
+  const telhado = new THREE.ExtrudeGeometry(tr, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.03, bevelSegments: 3 });
+  const th = sombra(new THREE.Mesh(telhado, barro(COR.telha, { roughness: 0.55, clearcoat: 0.3 })), true, false); th.position.z = z - 0.02; g.add(th);
+  const mPV = new THREE.MeshPhysicalMaterial({ color: '#16356f', roughness: 0.2, clearcoat: 1, metalness: 0.15 });
+  for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) {
+    const larg = j ? 0.27 : 0.31, passo = j ? 0.31 : 0.36;
+    const pv = caixa(larg, 0.3, 0.05, 0.03, mPV); pv.position.set((i - 1.5) * passo, 2.14 + j * 0.36, z + 0.05); g.add(pv);
+  }
+  // as linhas com o marcador verde
+  [[1.2, 1.02], [0.92, 0.76], [1.1, 0.5]].forEach(([w, y]) => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.05, 20), mVerde); m.rotation.x = Math.PI / 2; m.position.set(-1.1, y, z + 0.02); g.add(m);
+    const l = caixa(w, 0.11, 0.05, 0.05, y > 1 ? mMar : mLinha); l.position.set(-0.94 + w / 2, y, z); g.add(l);
+  });
+  // o selo verde de visto
+  const selo = new THREE.Group(); selo.position.set(0.8, 0.74, z);
+  const d = sombra(new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.47, 0.09, 48), barro('#22b455', { roughness: 0.4, clearcoat: 0.6 })), true, false); d.rotation.x = Math.PI / 2; selo.add(d);
+  const v = visto(0.5); v.position.z = 0.07; selo.add(v);
+  g.add(selo);
+  const pe = caixa(1.5, 1.6, 0.12, 0.06, barro('#e6dcc8', { roughness: 0.8 })); pe.position.set(0, 0.86, -0.42); pe.rotation.x = 0.42; g.add(pe);
+  return g;
+}
+// o lugar à espera do orçamento: o contorno tracejado de uma folha, com três pontinhos no meio
+function espera() {
+  const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6, transparent: true, opacity: 0.78 });
+  const W2 = 1.4, H2 = 3.8;
+  for (let i = 0; i < 5; i++) for (const y of [0.06, H2 - 0.06]) { const tr = caixa(0.36, 0.1, 0.08, 0.04, m); tr.castShadow = false; tr.position.set(-1.12 + i * 0.56, y, 0); g.add(tr); }
+  for (let i = 0; i < 6; i++) for (const x of [-W2, W2]) { const tr = caixa(0.1, 0.4, 0.08, 0.04, m); tr.castShadow = false; tr.position.set(x, 0.42 + i * 0.6, 0); g.add(tr); }
+  for (const x of [-0.42, 0, 0.42]) { const p = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 16), m); p.position.set(x, 1.9, 0); g.add(p); }
+  return g;
+}
+
+// ---------- a cena de cada versão ----------
+const LUZES = {
+  dia: { amb: 0.45, sol: ['#fff0d8', 2.5, [-7, 12, 8.5]], ceu: ['#d8f0d0', '#35502c', 0.55], contra: ['#b6f0b0', 0.7], expo: 1.0 },
+  marinho: { amb: 0.5, sol: ['#fff3dc', 2.4, [-6, 12, 9]], ceu: ['#dbe9ff', '#5a6c8c', 0.6], contra: ['#bcd6ff', 0.7], expo: 1.0 },
+  laranja: { amb: 0.5, sol: ['#fff6e6', 2.3, [-6, 12, 9]], ceu: ['#fff0dc', '#8c6a4a', 0.6], contra: ['#ffe2b8', 0.7], expo: 1.0 },
+  verde: { amb: 0.5, sol: ['#fffbe8', 2.3, [-5, 12, 10]], ceu: ['#eaffe0', '#4f7a55', 0.6], contra: ['#d6ffc8', 0.7], expo: 1.0 },
+};
+let pontos = {}, cantosPainel = null;
+function luzes(cena, o) {
+  const L = LUZES[o.modo];
+  cena.background = fundo(o.modo, o.fundo);
+  cena.environment = ambiente;
+  cena.environmentIntensity = L.amb;
+  const sol_ = new THREE.DirectionalLight(L.sol[0], L.sol[1]);
+  sol_.position.set(...L.sol[2]); sol_.target.position.set(0, 1, 0);
+  sol_.castShadow = true;
+  sol_.shadow.mapSize.set(4096, 4096);
+  Object.assign(sol_.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 40 });
+  sol_.shadow.bias = -0.0004; sol_.shadow.normalBias = 0.03; sol_.shadow.radius = 4;
+  cena.add(sol_, sol_.target);
+  cena.add(new THREE.HemisphereLight(L.ceu[0], L.ceu[1], L.ceu[2]));
+  // um contra-luz frio pela direita, para soltar a silhueta do fundo
+  const contra = new THREE.DirectionalLight(L.contra[0], L.contra[1]);
+  contra.position.set(9, 5, -6); cena.add(contra);
+}
+// o sol: no lugar fixo do quadro da ilha inteira, ou onde a versão pede (o.astro: lugar da tela, distância e escala)
+function astro(cena, o) {
+  if (o.astro === null) return;
+  const a = sol();
+  a.position.copy(o.astro ? naTela(o.astro[0], o.astro[1], o.astro[2]) : LUGAR_SOL);
+  a.lookAt(camera.position); a.scale.setScalar(o.astro ? o.astro[3] : ESCALA_SOL);
+  cena.add(a);
+  return a;
+}
+const bez = (...p) => new THREE.CubicBezierCurve3(...p.map((v) => (v.isVector3 ? v : new THREE.Vector3(...v))));
+const CX = HX + LARG / 2, CZ = -0.35; // a empena da direita
+const CURVAS = {
+  'painel-casa': () => bez([CX - 0.8, 4.15, CZ + 1.3], [CX + 1.1, 5.5, CZ + 1.0], [CX + 3.0, 3.3, CZ + 0.5], [CX + 0.95, 1.5, CZ + 0.45]),
+  'casa-rede': () => bez([CX + 0.7, 1.45, CZ + 1.18], [CX + 1.9, 1.15, CZ + 1.0], [POSTE.x - 1.7, 3.95, POSTE.z + 0.7], [POSTE.x - 0.4, POSTE_ALTO - 0.5, POSTE.z + 0.1]),
+  'rede-casa': () => bez([POSTE.x - 0.4, POSTE_ALTO - 0.5, POSTE.z + 0.1], [POSTE.x - 1.7, 3.95, POSTE.z + 0.7], [CX + 1.9, 1.15, CZ + 1.0], [CX + 0.7, 1.45, CZ + 1.18]),
+};
+
+// a ilha com a casa (o passo da instalação)
+function montaIlha(o) {
+  const cena = new THREE.Scene();
+  luzes(cena, o);
+  cena.add(ilha());
+  const cs = casa(o); cena.add(cs); cs.updateMatrixWorld(true);
+  cantosPainel = cs.userData.cantos ? cs.userData.cantos.map((f) => proj(f())) : null;
+  cena.add(poste());
+  cena.add(arvore(-3.95, -1.9, 1.12));
+  cena.add(arvore(-4.1, 1.5, 0.74, '#3f9c3a'));
+  cena.add(moita(-2.75, 1.75, 0.85));
+  cena.add(moita(2.9, 2.1, 0.8, '#58ba48'));
+  cena.add(moita(1.2, -3.6, 1.0, '#3f9c3a'));
+  // o caminho de pedras da porta até a borda
+  const mPedra = barro('#e3dccd', { roughness: 0.85, clearcoat: 0 });
+  for (const [x, z, r] of [[0.62, 2.35, 0.33], [0.78, 3.02, 0.35], [1.02, 3.7, 0.32], [1.32, 4.32, 0.29]]) {
+    const p = sombra(new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.03, 0.07, 28), mPedra), false, true);
+    p.position.set(x, 0.035, z); p.scale.z = 0.8; cena.add(p);
+  }
+  // tufos claros no gramado
+  const a = rng(4), mTufo = barro(COR.gramaClara, { roughness: 0.85, clearcoat: 0 });
+  for (let i = 0; i < 16; i++) {
+    const ang = a() * Math.PI * 2, r = 2.2 + a() * 2.6, x = Math.cos(ang) * r, z = Math.sin(ang) * r;
+    if (Math.abs(x - HX) < 2.9 && Math.abs(z + 0.35) < 2.3) continue;
+    const t = new THREE.Mesh(new THREE.SphereGeometry(0.2 + a() * 0.2, 16, 10), mTufo); t.position.set(x, -0.04, z); t.scale.y = 0.3; t.receiveShadow = true; cena.add(t);
+  }
+  astro(cena, o);
+  if (o.setas) cena.add(setas(CURVAS[o.setas](), o.forca || 1));
+  return cena;
+}
+
+// a cena do dinheiro (o passo dos créditos): a casinha com os painéis ao fundo, a conta de luz em pé e as moedas
+function montaCreditos(o) {
+  const cena = new THREE.Scene();
+  luzes(cena, o);
+  cena.add(base());
+  // a casinha num canteiro de grama, menor e ao fundo
+  const E = 0.64, canto = new THREE.Group();
+  const grama = sombra(new THREE.Mesh(new THREE.CylinderGeometry(4.3, 4.4, 0.16, 72), barro(COR.grama, { roughness: 0.8, clearcoat: 0.1 })), false, true);
+  grama.position.set(-0.5, 0.08, -0.2); canto.add(grama);
+  const c = casa(o); c.position.y = 0.16; canto.add(c);
+  const arv = arvore(-3.7, -1.2, 0.95); arv.position.y = 0.16; canto.add(arv);
+  const mt = moita(1.9, 2.2, 0.9, '#58ba48'); mt.position.y = 0.16; canto.add(mt);
+  canto.scale.setScalar(E); canto.position.set(-2.75, 0, -1.3);
+  cena.add(canto);
+  canto.updateMatrixWorld(true);
+  const noCanto = (x, y, z) => new THREE.Vector3(x, y + 0.16, z).applyMatrix4(canto.matrixWorld);
+  // a conta de luz, em pé e inclinada para trás, virada para a câmera
+  const ct = conta({ credito: !!o.credito });
+  ct.position.set(1.05, 0, 0.9); ct.rotation.set(-0.2, -0.3, 0, 'YXZ'); ct.scale.setScalar(1.18);
+  cena.add(ct); ct.updateMatrixWorld(true);
+  const naConta = (x, y, z = 0.2) => new THREE.Vector3(x, y, z).applyMatrix4(ct.matrixWorld);
+  pontos = { selo: proj(naConta(0.72, 1.0)), contaTopo: proj(naConta(0, 3.8)) };
+  if (o.credito) {
+    // as pilhas de moedas ao lado da conta
+    const EP = 1.28; // as moedas um pouco maiores: leem de longe
+    const pilhas = [[3.75, 1.85, 6, 3], [4.7, 0.95, 4, 5], [3.35, 3.05, 2, 8]].map(([x, z, n, s]) => { const p = pilha(n, s); p.position.set(x, 0, z); p.scale.setScalar(EP); cena.add(p); return p; });
+    const topo = (p) => proj(p.position.clone().add(p.userData.topo.clone().multiplyScalar(EP)));
+    pontos.pilha = topo(pilhas[0]); pontos.pilha2 = topo(pilhas[1]); pontos.pilha3 = topo(pilhas[2]);
+    pontos.raioMoeda = +(Math.abs(proj(pilhas[0].position.clone().add(new THREE.Vector3(0.52 * EP, 0, 0)))[0] - proj(pilhas[0].position)[0])).toFixed(4);
+    // a moeda do "+" no ar, entre a conta e a pilha
+    const m = moeda(); m.position.set(3.95, 4.1, 1.85); m.lookAt(camera.position); m.rotateZ(-0.12); cena.add(m);
+    pontos.moeda = proj(m.position);
+  }
+  if (o.lampada) {
+    const l = lampada(); l.position.set(3.95, 0, 1.75); cena.add(l);
+    l.userData.raios.lookAt(camera.position);
+    pontos.lampada = proj(new THREE.Vector3(3.95, 1.72, 1.75));
+  }
+  // as setas: usando, do telhado para dentro da casa; sobrando, da casa para a conta
+  if (o.setas === 'usa') {
+    const k = CURVAS['painel-casa']();
+    cena.add(setas(bez(...[k.v0, k.v1, k.v2, k.v3].map((v) => noCanto(v.x, v.y, v.z))), 0.8));
+  }
+  if (o.setas === 'credito') {
+    const de = noCanto(CX + 0.75, 1.5, CZ + 0.9), ate = naConta(-0.6, 3.72, 0.3);
+    cena.add(setas(bez(de, de.clone().add(new THREE.Vector3(-0.1, 3.3, 0.3)), ate.clone().add(new THREE.Vector3(-1.0, 2.0, 0)), ate), 0.8));
+  }
+  astro(cena, o);
+  return cena;
+}
+
+// o passo da conta: a folha da conta de luz grande, em pé, com as barras altas, e a casa ainda sem painéis ao fundo;
+// no depois, o celular na frente com a foto da conta na conversa e o balão verde com o visto
+function montaFoto(o) {
+  const cena = new THREE.Scene();
+  luzes(cena, o);
+  cena.add(base());
+  const E = 0.54, canto = new THREE.Group();
+  const grama = sombra(new THREE.Mesh(new THREE.CylinderGeometry(4.3, 4.4, 0.16, 72), barro(COR.grama, { roughness: 0.8, clearcoat: 0.1 })), false, true);
+  grama.position.set(-0.5, 0.08, -0.2); canto.add(grama);
+  const c = casa({ ...o, paineis: false }); c.position.y = 0.16; canto.add(c);
+  const arv = arvore(-3.7, -1.2, 0.95); arv.position.y = 0.16; canto.add(arv);
+  const mt = moita(1.9, 2.2, 0.9, '#58ba48'); mt.position.y = 0.16; canto.add(mt);
+  canto.scale.setScalar(E); canto.position.set(3.25, 0, -2.0); canto.rotation.y = -0.5;
+  cena.add(canto);
+  const ct = conta({ selo: false, barras: 'altas' });
+  ct.position.set(-1.85, 0, 0.5); ct.rotation.set(-0.2, 0.42, 0, 'YXZ'); ct.scale.setScalar(1.42);
+  cena.add(ct); ct.updateMatrixWorld(true);
+  const naConta = (x, y, z = 0.2) => new THREE.Vector3(x, y, z).applyMatrix4(ct.matrixWorld);
+  pontos = { contaTopo: proj(naConta(0, 3.8)) };
+  if (o.celular) {
+    const cel = celular();
+    cel.position.set(1.5, 0, 2.7); cel.rotation.set(-0.24, 0.12, 0, 'YXZ'); cel.scale.setScalar(1.12);
+    cena.add(cel); cel.updateMatrixWorld(true);
+    const noCel = (x, y, z = 0.12) => new THREE.Vector3(x, y, z).applyMatrix4(cel.matrixWorld);
+    const bl = balao(); bl.position.copy(noCel(1.35, 4.5, 0.5)); bl.lookAt(camera.position); bl.rotateZ(-0.07); bl.scale.setScalar(0.92);
+    cena.add(bl); bl.updateMatrixWorld(true);
+    const lado = new THREE.Vector3(1.25 * 0.92, 0, 0).applyQuaternion(bl.quaternion);
+    Object.assign(pontos, {
+      balao: proj(bl.position), balaoRaio: +Math.abs(proj(bl.position.clone().add(lado))[0] - proj(bl.position)[0]).toFixed(4),
+      celular: [proj(noCel(-0.73, 3.22)), proj(noCel(0.73, 3.22)), proj(noCel(0.73, 0.08)), proj(noCel(-0.73, 0.08))], celularMeio: proj(noCel(0, 1.65)),
+    });
+  }
+  astro(cena, o);
+  return cena;
+}
+
+// o passo do orçamento: a conta de luz e, ao lado, o lugar à espera; no depois, a folha do orçamento com o selo de
+// visto e um painel de mostruário na frente
+function montaOrcamento(o) {
+  const cena = new THREE.Scene();
+  luzes(cena, o);
+  cena.add(base());
+  const ct = conta({ selo: false, barras: 'altas' });
+  ct.position.set(-2.05, 0, 0.1); ct.rotation.set(-0.2, 0.2, 0, 'YXZ'); ct.scale.setScalar(1.22);
+  cena.add(ct);
+  const lugar = (g) => { g.position.set(1.85, 0, 0.75); g.rotation.set(-0.2, -0.16, 0, 'YXZ'); g.scale.setScalar(1.3); cena.add(g); g.updateMatrixWorld(true); return g; };
+  if (o.orcamento) {
+    const oc = lugar(orcamento());
+    const na = (x, y, z = 0.2) => new THREE.Vector3(x, y, z).applyMatrix4(oc.matrixWorld);
+    const raio = +Math.abs(proj(na(0.8 + 0.47, 0.74))[0] - proj(na(0.8, 0.74))[0]).toFixed(4);
+    pontos = { selo: proj(na(0.8, 0.74)), seloRaio: raio, folha: [proj(na(-1.4, 3.8)), proj(na(1.4, 3.8)), proj(na(1.4, 0)), proj(na(-1.4, 0))] };
+    // o painel de mostruário, num calço, e a seta da conta para o orçamento
+    const mPV = new THREE.MeshPhysicalMaterial({ map: TEX_PAINEL, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.08, metalness: 0.15, envMapIntensity: 1.5 });
+    const mMold = new THREE.MeshPhysicalMaterial({ color: COR.prata, roughness: 0.3, metalness: 0.75, clearcoat: 0.5 });
+    const pn = painel(mPV, mMold); pn.scale.setScalar(1.75); pn.rotation.set(1.02, -0.5, 0, 'YXZ'); pn.position.set(4.35, 0.95, 2.35); cena.add(pn);
+    const cal = caixa(0.9, 1.1, 0.12, 0.05, barro('#e6dcc8', { roughness: 0.8 })); cal.rotation.set(-0.5, -0.5, 0, 'YXZ'); cal.position.set(4.55, 0.5, 1.95); cena.add(cal);
+    const de = new THREE.Vector3(-0.75, 5.0, 0.4), ate = na(-0.9, 3.95, 0.3);
+    cena.add(setas(bez(de, de.clone().add(new THREE.Vector3(0.5, 0.9, 0.2)), ate.clone().add(new THREE.Vector3(-0.6, 1.3, 0)), ate), 0.62, ['#ffffff', '#eaffe0']));
+  } else {
+    const es = lugar(espera()); es.position.z = 0.55;
+    es.updateMatrixWorld(true);
+    pontos = { espera: proj(new THREE.Vector3(0, 1.9, 0).applyMatrix4(es.matrixWorld)) };
+  }
+  astro(cena, o);
+  return cena;
+}
+
+window.gera = (o) => {
+  poeCamera(o.cam);
+  pontos = {};
+  renderer.toneMappingExposure = LUZES[o.modo].expo;
+  const cena = o.cena === 'creditos' ? montaCreditos(o) : o.cena === 'foto' ? montaFoto(o) : o.cena === 'orcamento' ? montaOrcamento(o) : montaIlha(o);
+  if (!o.cena) {
+    // os pontos que as camadas vivas do site usam (frações da imagem)
+    pontos = { poste: proj(new THREE.Vector3(POSTE.x, POSTE_ALTO, POSTE.z)), medidor: proj(new THREE.Vector3(CX + 0.2, 1.3, CZ + 1.18)) };
+    if (cantosPainel) pontos.painel = cantosPainel;
+  }
+  renderer.render(cena, camera);
+  return { url: renderer.domElement.toDataURL('image/png'), pontos };
+};
+window.pronto = true;
+</script>
+</body>
+</html>

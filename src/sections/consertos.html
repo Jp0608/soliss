@@ -1,0 +1,177 @@
+    <!-- como funciona (a seção ainda se chama "consertos" no código): os quatro passos (a conta de luz, o orçamento e o
+         projeto, a instalação e os créditos) num palco só. Nada prende a rolagem: quem escolhe o passo é a pessoa, pelas
+         abas numeradas, pelas setas, pelo teclado ou arrastando o cartão para o lado (motion/consertos.js). Cada cartão
+         tem a sua arte: a conta é uma polaroide presa com fita num laranja de sol, o orçamento é uma folha quadriculada
+         com carimbo, a instalação é a noite azul com a grade dos painéis, e os créditos são um palco vermelho com o
+         letreiro correndo. Em cada um, a cena 3D (fonte/render/casa.mjs) vira em ladrilhos do antes para o depois quando
+         o cartão assenta; os dois botões viram de novo na mão.
+         São ilustrações, não fotos de obra da Soliss (as fotos de verdade estão em "Entregues"); nenhuma tem valor,
+         cifra, prazo ou número. -->
+    <section class="consertos secao" id="consertos" aria-labelledby="consertos-titulo" data-nav="escuro" data-cena>
+      <div class="miolo">
+        <p class="capitulo" data-entra="suave"><span>Capítulo 2</span> O caminho</p>
+        <h2 class="titulo-2" id="consertos-titulo" data-entra>
+          <span class="linha"><span>Como funciona</span></span>
+          <span class="linha"><span class="cor">na prática</span></span>
+        </h2>
+        <div class="passos" role="tablist" aria-label="Os quatro passos" data-passos data-entra="suave">
+          <button class="passo is-ativo" type="button" role="tab" id="aba-conta" aria-controls="passo-conta" aria-selected="true" tabindex="0" data-passo="0">
+            <span class="passo__n">01</span><span class="passo__nome">Conta</span><i class="passo__fio" aria-hidden="true"></i>
+          </button>
+          <button class="passo" type="button" role="tab" id="aba-orcamento" aria-controls="passo-orcamento" aria-selected="false" tabindex="-1" data-passo="1">
+            <span class="passo__n">02</span><span class="passo__nome">Orçamento</span><i class="passo__fio" aria-hidden="true"></i>
+          </button>
+          <button class="passo" type="button" role="tab" id="aba-instalacao" aria-controls="passo-instalacao" aria-selected="false" tabindex="-1" data-passo="2">
+            <span class="passo__n">03</span><span class="passo__nome">Instalação</span><i class="passo__fio" aria-hidden="true"></i>
+          </button>
+          <button class="passo" type="button" role="tab" id="aba-creditos" aria-controls="passo-creditos" aria-selected="false" tabindex="-1" data-passo="3">
+            <span class="passo__n">04</span><span class="passo__nome">Créditos</span><i class="passo__fio" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="casos" data-casos>
+          <div class="caso caso--conta" data-tipo="conta" id="passo-conta" role="tabpanel" aria-labelledby="aba-conta">
+            <article class="caso__cartao" aria-labelledby="caso-conta">
+              <span class="caso__numero" aria-hidden="true">01</span>
+              <div class="caso__texto">
+                <p class="caso__rotulo">Passo 1 · a conta</p>
+                <h3 class="caso__titulo" id="caso-conta">Mande a <em>conta</em> de luz</h3>
+                <p class="caso__resumo">Uma foto da sua conta de luz pelo WhatsApp já basta para começar. É por ela que a Soliss entende o seu consumo.</p>
+                <ul class="caso__dados">
+                  <li><svg class="icone" aria-hidden="true"><use href="#i-celular"/></svg>Só precisa de uma foto</li>
+                  <li><svg class="icone" aria-hidden="true"><use href="#i-zap"/></svg>Pelo WhatsApp</li>
+                </ul>
+                <a class="botao botao--cheio caso__botao" href="https://wa.me/5527997951244" target="_blank" rel="noopener">Mandar a conta <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-seta"/></svg></a>
+              </div>
+              <div class="caso__arte">
+              <span class="caso__fita" aria-hidden="true"></span>
+              <div class="caso__foto" data-ladrilhos data-antes="/media/conserto-conta-antes" data-depois="/media/conserto-conta-depois">
+                <img class="caso__img" src="/media/conserto-conta-antes-720.webp" srcset="/media/conserto-conta-antes-720.webp 720w, /media/conserto-conta-antes-1080.webp 1080w" sizes="(max-width: 760px) 90vw, 560px" width="1080" height="720" alt="Ilustração 3D: uma conta de luz em pé, com as barras de consumo subindo, e uma casinha ainda sem painéis ao fundo; depois, a mesma cena com um celular mostrando a foto da conta numa conversa e um balão verde com um visto." loading="lazy">
+                <!-- vivo: o clarão da foto na tela do celular e os anéis em volta do balão enviado -->
+                <div class="caso__vivo vivo-conta" aria-hidden="true" data-vivo="depois">
+                  <span class="vivo-conta__tela"><i></i></span>
+                  <span class="vivo-conta__anel"></span>
+                  <span class="vivo-conta__anel vivo-conta__anel--b"></span>
+                </div>
+                <div class="caso__troca" role="group" aria-label="Trocar a ilustração">
+                  <button type="button" aria-pressed="true" data-lado="antes">A conta</button>
+                  <button type="button" aria-pressed="false" data-lado="depois">Foto no zap</button>
+                </div>
+              </div>
+                <p class="caso__legenda" aria-hidden="true">sua conta, uma foto</p>
+              </div>
+            </article>
+          </div>
+
+          <div class="caso caso--orcamento" data-tipo="orcamento" id="passo-orcamento" role="tabpanel" aria-labelledby="aba-orcamento">
+            <article class="caso__cartao" aria-labelledby="caso-orcamento">
+              <span class="caso__numero" aria-hidden="true">02</span>
+              <div class="caso__texto">
+                <p class="caso__rotulo">Passo 2 · orçamento e projeto</p>
+                <h3 class="caso__titulo" id="caso-orcamento">Orçamento e <mark>projeto</mark></h3>
+                <p class="caso__resumo">Com a conta em mãos, a Soliss monta o orçamento para o seu consumo. Fechado, vem o projeto e a aprovação junto à concessionária.</p>
+                <ul class="caso__dados">
+                  <li><svg class="icone" aria-hidden="true"><use href="#i-escudo"/></svg>Sem compromisso</li>
+                  <li><svg class="icone" aria-hidden="true"><use href="#i-raio"/></svg>Aprovação na concessionária</li>
+                </ul>
+                <a class="botao botao--cheio caso__botao" href="#orcamento">Pedir orçamento <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-seta"/></svg></a>
+              </div>
+              <div class="caso__arte">
+              <span class="caso__carimbo" aria-hidden="true">Sem<br>compro&shy;misso</span>
+              <div class="caso__foto" data-ladrilhos data-antes="/media/conserto-orcamento-antes" data-depois="/media/conserto-orcamento-depois">
+                <img class="caso__img" src="/media/conserto-orcamento-antes-720.webp" srcset="/media/conserto-orcamento-antes-720.webp 720w, /media/conserto-orcamento-antes-1080.webp 1080w" sizes="(max-width: 760px) 90vw, 560px" width="1080" height="720" alt="Ilustração 3D: a conta de luz e, ao lado, o contorno tracejado de uma folha à espera; depois, no lugar do contorno, a folha do orçamento com o desenho de um telhado com painéis e um selo verde de visto." loading="lazy">
+                <!-- vivo: um brilho atravessa a folha do orçamento e o selo de visto pulsa -->
+                <div class="caso__vivo vivo-orcamento" aria-hidden="true" data-vivo="depois">
+                  <span class="vivo-orcamento__folha"><i></i></span>
+                  <span class="vivo-orcamento__anel"></span>
+                </div>
+                <div class="caso__troca" role="group" aria-label="Trocar a ilustração">
+                  <button type="button" aria-pressed="true" data-lado="antes">Sua conta</button>
+                  <button type="button" aria-pressed="false" data-lado="depois">Seu orçamento</button>
+                </div>
+              </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="caso caso--instalacao" data-tipo="instalacao" id="passo-instalacao" role="tabpanel" aria-labelledby="aba-instalacao">
+            <article class="caso__cartao" aria-labelledby="caso-instalacao">
+              <span class="caso__numero" aria-hidden="true">03</span>
+              <div class="caso__texto">
+                <p class="caso__rotulo">Passo 3 · a instalação</p>
+                <h3 class="caso__titulo" id="caso-instalacao">Painéis no <em>telhado</em></h3>
+                <p class="caso__resumo">Com o projeto aprovado, os painéis vão para o telhado e o sistema é ligado à rede, com acompanhamento técnico do início ao fim.</p>
+                <ul class="caso__dados">
+                  <li><svg class="icone" aria-hidden="true"><use href="#i-painel"/></svg>Painéis no telhado</li>
+                  <li><svg class="icone" aria-hidden="true"><use href="#i-conector"/></svg>Com ART</li>
+                </ul>
+                <a class="botao botao--cheio caso__botao" href="#orcamento">Quero no meu telhado <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-seta"/></svg></a>
+              </div>
+              <div class="caso__arte">
+              
+              <div class="caso__foto" data-ladrilhos data-antes="/media/conserto-instalacao-antes" data-depois="/media/conserto-instalacao-depois">
+                <img class="caso__img" src="/media/conserto-instalacao-antes-720.webp" srcset="/media/conserto-instalacao-antes-720.webp 720w, /media/conserto-instalacao-antes-1080.webp 1080w" sizes="(max-width: 760px) 90vw, 560px" width="1080" height="720" alt="Ilustração 3D: uma casinha numa ilha de gramado com o telhado vazio; depois, a mesma casa com dez painéis solares no telhado." loading="lazy">
+                <!-- vivo: o brilho que atravessa os painéis -->
+                <div class="caso__vivo vivo-instalacao" aria-hidden="true" data-vivo="depois"><i></i></div>
+                <div class="caso__troca" role="group" aria-label="Trocar a ilustração">
+                  <button type="button" aria-pressed="true" data-lado="antes">Antes</button>
+                  <button type="button" aria-pressed="false" data-lado="depois">Depois</button>
+                </div>
+              </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="caso caso--creditos" data-tipo="creditos" id="passo-creditos" role="tabpanel" aria-labelledby="aba-creditos">
+            <article class="caso__cartao" aria-labelledby="caso-creditos">
+              <span class="caso__numero" aria-hidden="true">04</span>
+              <div class="caso__letreiro" aria-hidden="true"><i><span>Sobrou, virou crédito</span><span>✦</span><span>Uso na hora</span><span>✦</span><span>A sobra volta na conta</span><span>✦</span><span>Sobrou, virou crédito</span><span>✦</span><span>Uso na hora</span><span>✦</span><span>A sobra volta na conta</span><span>✦</span></i></div>
+              <div class="caso__texto">
+                <p class="caso__rotulo">Passo 4 · os créditos</p>
+                <h3 class="caso__titulo" id="caso-creditos">Sobrou? <em>Vira crédito</em></h3>
+                <p class="caso__resumo">De dia a casa usa a energia na hora em que ela é gerada. O que sobra vai para a rede da distribuidora e volta como crédito na conta de luz.</p>
+                <ul class="caso__dados">
+                  <li><svg class="icone" aria-hidden="true"><use href="#i-raio"/></svg>Uso na hora</li>
+                  <li><svg class="icone" aria-hidden="true"><use href="#i-moeda"/></svg>A sobra vira crédito</li>
+                </ul>
+                <a class="botao botao--cheio caso__botao" href="#orcamento">Quero gerar a minha <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-seta"/></svg></a>
+              </div>
+              <div class="caso__arte">
+              
+              <div class="caso__foto" data-ladrilhos data-antes="/media/conserto-creditos-antes" data-depois="/media/conserto-creditos-depois">
+                <img class="caso__img" src="/media/conserto-creditos-antes-720.webp" srcset="/media/conserto-creditos-antes-720.webp 720w, /media/conserto-creditos-antes-1080.webp 1080w" sizes="(max-width: 760px) 90vw, 560px" width="1080" height="720" alt="Ilustração 3D: uma casinha com painéis, a conta de luz em pé e uma lâmpada acesa, com a energia sendo usada na hora; depois, a seta leva a sobra para a conta, que ganha um selo verde, e as moedas se empilham ao lado." loading="lazy">
+                <!-- vivo: as moedas caem da moeda do "+" nas pilhas, com o "+" subindo e o selo de crédito pulsando -->
+                <div class="caso__vivo vivo-creditos" aria-hidden="true" data-vivo="depois">
+                  <span class="vivo-creditos__anel"></span>
+                  <span class="vivo-creditos__cai vivo-creditos__cai--a"><svg class="moeda" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#ffc531"/><circle cx="20" cy="20" r="14.5" fill="none" stroke="#ffe08a" stroke-width="2.4"/><path d="M20 12v16M12 20h16" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round"/></svg></span>
+                  <span class="vivo-creditos__cai vivo-creditos__cai--b"><svg class="moeda" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#ffc531"/><circle cx="20" cy="20" r="14.5" fill="none" stroke="#ffe08a" stroke-width="2.4"/><path d="M20 12v16M12 20h16" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round"/></svg></span>
+                  <span class="vivo-creditos__cai vivo-creditos__cai--c"><svg class="moeda" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#ffc531"/><circle cx="20" cy="20" r="14.5" fill="none" stroke="#ffe08a" stroke-width="2.4"/><path d="M20 12v16M12 20h16" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round"/></svg></span>
+                  <span class="vivo-creditos__brilho vivo-creditos__brilho--a"></span>
+                  <span class="vivo-creditos__brilho vivo-creditos__brilho--b"></span>
+                  <span class="vivo-creditos__brilho vivo-creditos__brilho--c"></span>
+                  <span class="vivo-creditos__mais vivo-creditos__mais--a"><svg viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg></span>
+                  <span class="vivo-creditos__mais vivo-creditos__mais--b"><svg viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg></span>
+                  <span class="vivo-creditos__mais vivo-creditos__mais--c"><svg viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg></span>
+                </div>
+                <div class="caso__troca" role="group" aria-label="Trocar a ilustração">
+                  <button type="button" aria-pressed="true" data-lado="antes">Usando</button>
+                  <button type="button" aria-pressed="false" data-lado="depois">Sobrando</button>
+                </div>
+              </div>
+                <span class="caso__moedas" aria-hidden="true"><i></i><i></i><i></i></span>
+              </div>
+            </article>
+          </div>
+        </div>
+        <div class="casos__nav">
+          <button class="casos__seta casos__seta--ant" type="button" aria-label="Passo anterior" data-passo-ant><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6"/></svg></button>
+          <p class="casos__conta"><b data-passo-n>1</b> de 4<span class="casos__dica"> · escolha o passo ou arraste o cartão</span></p>
+          <button class="casos__seta" type="button" aria-label="Próximo passo" data-passo-prox><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6"/></svg></button>
+        </div>
+        <!-- o prêmio: aparece quando os quatro passos já foram vistos -->
+        <div class="casos__premio" data-premio aria-live="polite">
+          <p><b>Pronto, você viu os 4 passos.</b><br>O primeiro é com você: uma foto da conta.</p>
+          <a class="botao botao--grande" href="https://wa.me/5527997951244?text=Oi%2C%20Soliss!%20Quero%20um%20or%C3%A7amento%20de%20energia%20solar.%20Vou%20mandar%20a%20foto%20da%20minha%20conta%20de%20luz." target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-zap"/></svg>Mandar a conta no zap</a>
+        </div>
+      </div>
+    </section>

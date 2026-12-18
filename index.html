@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Soliss Engenharia &amp; Projetos · Serra-ES</title>
+  <meta name="description" content="Soliss Engenharia &amp; Projetos, de Serra-ES: energia solar, projetos elétricos, laudos, SPDA, limpeza de módulos e carregador de carro elétrico na Grande Vitória. Orçamento sem compromisso pelo WhatsApp.">
+  <meta name="theme-color" content="#1c0806">
+  <link rel="icon" href="/marca.svg" type="image/svg+xml">
+  <!-- primeira pintura: o fundo escuro do site e da abertura já no <head>, e a folha do site em <link> (segura a pintura
+       até chegar), nunca pelo JS. A abertura só cobre a
+       página com o JS no ar (classe .js); se ele não subir em 4 s, a trava cai e a página aparece inteira. -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('reduzido');
+      if (matchMedia('(hover: none)').matches) d.classList.add('toque');
+      setTimeout(function () { if (!window.__patchVivo) { d.classList.remove('js'); d.classList.add('assentou'); } }, 4000);
+    })();
+  </script>
+  <style>
+    html { background: #1c0806; color: #fff3ea; }
+    body { margin: 0; }
+    html:not(.assentou) *, html:not(.assentou) *::before, html:not(.assentou) *::after { transition: none !important; }
+    .carregando { display: none; }
+    .js .carregando { display: grid; position: fixed; inset: 0; z-index: 300; place-items: center; background: #1c0806; }
+  </style>
+  <link rel="stylesheet" href="/src/styles/site.css">
+</head>
+<body>
+  <a class="pular" href="#frases">Pular para o conteúdo</a>
+
+  <!-- @secao icones -->
+
+  <!-- @secao carregando -->
+
+  <!-- @secao topo -->
+
+  <main>
+    <!-- @secao hero -->
+
+    <!-- @secao numeros -->
+
+    <!-- @secao susto -->
+
+    <!-- @secao consertos -->
+
+    <!-- @secao entregues -->
+
+    <!-- @secao servicos -->
+
+    <!-- @secao orcamento -->
+  </main>
+
+  <!-- @secao rodape -->
+
+  <!-- @secao zapbar -->
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

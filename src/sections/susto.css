@@ -1,0 +1,107 @@
+/* ---------- capítulo 1, o susto do mês ----------
+   A seção é alta e o palco fica preso (sticky) enquanto ela passa: a rolagem anda a conta, o sol e o céu
+   (motion/susto.js, só transform e opacity escritos direto no elemento); as frases trocam por marco.
+   O desenho da conta usa a unidade --u, que encolhe com a altura da tela, para caber em qualquer celular. */
+.susto { position: relative; background: var(--preto); color: var(--branco); --u: min(1px, calc(100svh / 860)); }
+.js:not(.reduzido) .susto { height: 430svh; }
+.susto__palco {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 40px;
+  min-height: 100svh; padding: calc(var(--topo-alto, 96px) + 20px) var(--margem) 40px; max-width: calc(var(--largura) + 2 * var(--margem)); margin: 0 auto;
+}
+.js:not(.reduzido) .susto__palco { position: sticky; top: 0; height: 100svh; overflow: clip; }
+.susto__ceu {
+  position: absolute; inset: 0 calc(50% - 50vw); z-index: 0; opacity: 0; pointer-events: none;
+  background: radial-gradient(70% 80% at 74% 70%, rgb(255 168 52 / 0.5), rgb(255 120 20 / 0.16) 46%, transparent 72%);
+}
+.susto__texto { position: relative; z-index: 2; display: grid; justify-items: start; }
+.susto .capitulo { justify-content: flex-start; }
+.susto__frases { display: grid; }
+.susto__frase {
+  font: 900 calc(64 * var(--su))/0.98 var(--display); font-stretch: var(--largo); text-transform: uppercase; letter-spacing: -0.015em;
+}
+.susto__frase .linha { display: block; overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+.susto__frase .linha > span { display: inline-block; }
+.susto__frase em { font: 400 italic 1.12em/0.8 'Instrument Serif', Georgia, serif; text-transform: none; letter-spacing: 0; color: var(--sol); }
+.susto__frase:nth-child(3) em, .susto__frase:nth-child(4) em { color: var(--marca); }
+.susto__frase small { display: inline-block; margin-top: 10px; font: 500 calc(22 * var(--su))/1.2 var(--sans); text-transform: none; letter-spacing: 0; color: #ffd36b; }
+.susto__fim { margin-top: 30px; }
+.susto__fim .botao svg { transition: transform 0.45s var(--mola); }
+.susto__pontos { display: flex; gap: 8px; margin-top: 34px; list-style: none; padding: 0; }
+.susto__pontos li { width: 34px; height: 4px; border-radius: 4px; background: rgb(255 255 255 / 0.16); overflow: hidden; position: relative; }
+.susto__pontos li::after { content: ''; position: absolute; inset: 0; background: var(--marca); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.6s var(--ease); }
+.susto__pontos li.is-on::after { transform: scaleX(1); }
+
+/* com JS e movimento: as frases empilhadas, uma por vez; o botão só no fim */
+.js:not(.reduzido) .susto__frase { grid-area: 1 / 1; }
+.js:not(.reduzido) .susto__frase .linha > span { opacity: 0; }
+.js:not(.reduzido) .susto__fim { opacity: 0; visibility: hidden; transform: translateY(14px); transition: opacity 0.5s var(--ease), transform 0.7s var(--mola), visibility 0s 0.5s; }
+.js:not(.reduzido) .susto__fim.is-on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+/* sem JS ou reduzido: as frases em fila */
+html:not(.js) .susto__frases, .reduzido .susto__frases { gap: 26px; }
+html:not(.js) .susto__pontos, .reduzido .susto__pontos { display: none; }
+
+/* a arte: o sol atrás, a conta na frente, as moedas que saem dela */
+.susto__arte { position: relative; z-index: 1; display: grid; place-items: center; height: calc(620 * var(--u)); }
+.susto__sol {
+  position: absolute; left: 50%; top: 50%; width: calc(560 * var(--u)); height: calc(560 * var(--u)); margin: calc(-340 * var(--u)) 0 0 calc(-230 * var(--u));
+  border-radius: 50%; background: radial-gradient(circle, #fff3b8 0 22%, #ffc531 36%, #ff8a1f 54%, rgb(255 138 31 / 0) 70%);
+  transform: translate3d(0, 90vh, 0); will-change: transform;
+}
+.susto__conta {
+  position: relative; width: calc(380 * var(--u)); padding: calc(30 * var(--u)) calc(30 * var(--u)) calc(40 * var(--u));
+  background: #fbfaf5; color: #14211a; border-radius: calc(10 * var(--u)) calc(10 * var(--u)) 0 0;
+  box-shadow: 0 calc(40 * var(--u)) calc(80 * var(--u)) calc(-30 * var(--u)) rgb(0 0 0 / 0.7);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 95% 98%, 90% 100%, 85% 98%, 80% 100%, 75% 98%, 70% 100%, 65% 98%, 60% 100%, 55% 98%, 50% 100%, 45% 98%, 40% 100%, 35% 98%, 30% 100%, 25% 98%, 20% 100%, 15% 98%, 10% 100%, 5% 98%, 0 100%);
+  transform: rotate(-5deg); will-change: transform;
+}
+.susto__topo { display: flex; align-items: center; gap: calc(12 * var(--u)); padding-bottom: calc(18 * var(--u)); border-bottom: calc(2 * var(--u)) dashed #d9d6c9; }
+.susto__raio { display: grid; place-items: center; flex: none; width: calc(46 * var(--u)); height: calc(46 * var(--u)); border-radius: 50%; background: var(--sol); color: #fff; }
+.susto__raio svg { width: 56%; height: 56%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.susto__nome { font: 900 calc(19 * var(--u))/1 var(--display); font-stretch: var(--largo); text-transform: uppercase; }
+.susto__linhas { display: grid; gap: calc(6 * var(--u)); margin-left: auto; width: 30%; }
+.susto__linhas i { height: calc(6 * var(--u)); border-radius: 4px; background: #e3e0d4; }
+.susto__linhas i:nth-child(2) { width: 70%; } .susto__linhas i:nth-child(3) { width: 85%; }
+.susto__legenda { margin: calc(20 * var(--u)) 0 calc(10 * var(--u)); font: 600 calc(13 * var(--u))/1 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: #77806f; }
+.susto__barras { display: flex; align-items: flex-end; gap: calc(10 * var(--u)); height: calc(170 * var(--u)); padding-bottom: calc(2 * var(--u)); border-bottom: calc(2 * var(--u)) solid #14211a; }
+.susto__barras span { position: relative; flex: 1; height: calc(var(--h) * 100%); transform: scaleY(0.35); transform-origin: 50% 100%; will-change: transform; }
+.susto__barras i { position: absolute; inset: 0; border-radius: calc(5 * var(--u)) calc(5 * var(--u)) 0 0; background: linear-gradient(#e0301e, #8f1016); }
+.susto__barras i + i { background: linear-gradient(var(--sol), var(--marca)); opacity: 0; }
+.susto__total { display: flex; align-items: center; justify-content: space-between; gap: calc(14 * var(--u)); margin-top: calc(22 * var(--u)); font: 600 calc(15 * var(--u))/1 var(--sans); }
+.susto__total b { display: flex; align-items: center; gap: calc(8 * var(--u)); flex: 1; justify-content: flex-end; font: 900 calc(22 * var(--u))/1 var(--display); }
+.susto__total em { font-style: normal; }
+.susto__valor { position: relative; display: block; width: calc(130 * var(--u)); height: calc(26 * var(--u)); transform: scaleX(0.55); transform-origin: 0 50%; will-change: transform; }
+.susto__valor i { position: absolute; inset: 0; border-radius: calc(6 * var(--u)); background: repeating-linear-gradient(90deg, #e0301e 0 calc(14 * var(--u)), #f0472b calc(14 * var(--u)) calc(18 * var(--u))); }
+.susto__valor i + i { background: repeating-linear-gradient(90deg, var(--marca) 0 calc(14 * var(--u)), var(--sol) calc(14 * var(--u)) calc(18 * var(--u))); opacity: 0; }
+.susto__barcode { display: block; height: calc(40 * var(--u)); margin-top: calc(24 * var(--u)); background: repeating-linear-gradient(90deg, #14211a 0 2px, transparent 2px 5px, #14211a 5px 6px, transparent 6px 10px, #14211a 10px 13px, transparent 13px 15px); opacity: 0.85; }
+.susto__carimbo, .susto__selo {
+  position: absolute; display: grid; place-items: center; text-align: center; border-radius: 50%; pointer-events: none;
+  font: 900 calc(16 * var(--u))/1.05 var(--display); font-stretch: var(--largo); text-transform: uppercase; opacity: 0;
+}
+.susto__carimbo { right: calc(22 * var(--u)); top: calc(96 * var(--u)); width: calc(118 * var(--u)); height: calc(118 * var(--u)); border: calc(4 * var(--u)) double #e0301e; color: #e0301e; transform: rotate(-16deg) scale(1.6); }
+.susto__selo { z-index: 4; left: calc(50% - 250 * var(--u)); top: calc(50% + 40 * var(--u)); width: calc(132 * var(--u)); height: calc(132 * var(--u)); gap: calc(4 * var(--u)); background: var(--marca); color: var(--marca-texto); box-shadow: 0 calc(18 * var(--u)) calc(40 * var(--u)) calc(-12 * var(--u)) rgb(255 157 28 / 0.7); transform: rotate(10deg) scale(0); }
+.susto__selo svg { width: calc(28 * var(--u)); height: calc(28 * var(--u)); fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.susto__moedas { position: absolute; left: 50%; top: 58%; width: 0; height: 0; z-index: 3; }
+.susto__moedas i { position: absolute; left: calc(-20 * var(--u)); top: calc(-20 * var(--u)); width: calc(40 * var(--u)); height: calc(40 * var(--u)); border-radius: 50%; opacity: 0; background: radial-gradient(circle at 35% 30%, #fff2b0, #ffc531 45%, #d99000); box-shadow: inset 0 0 0 calc(3 * var(--u)) rgb(255 255 255 / 0.35); }
+
+/* sem JS ou reduzido: a conta já no estado final */
+html:not(.js) .susto__sol, .reduzido .susto__sol { transform: none; }
+html:not(.js) .susto__ceu, .reduzido .susto__ceu { opacity: 1; }
+html:not(.js) .susto__barras span, .reduzido .susto__barras span { transform: scaleY(0.3); }
+html:not(.js) .susto__barras i + i, .reduzido .susto__barras i + i, html:not(.js) .susto__valor i + i, .reduzido .susto__valor i + i { opacity: 1; }
+html:not(.js) .susto__valor, .reduzido .susto__valor { transform: scaleX(0.25); }
+html:not(.js) .susto__selo, .reduzido .susto__selo { opacity: 1; transform: rotate(10deg); }
+
+@media (max-width: 900px) {
+  /* a conta cabe no que sobra embaixo do texto: a arte é um contêiner e a unidade sai da altura dela */
+  .susto { --u: min(0.8px, calc(100cqh / 580)); }
+  .susto__palco { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-items: start; gap: 6px; padding-top: calc(var(--topo-alto, 64px) + 14px); padding-bottom: 76px; }
+  .susto__frase { font-size: min(40px, calc((100vw - 40px) / 9.6), 5.4svh); }
+  .susto__frase small { font-size: 16px; margin-top: 6px; }
+  .susto .capitulo { margin-bottom: 12px; }
+  .susto__fim { margin-top: 18px; }
+  .susto__pontos { display: none; }
+  .susto__arte { height: auto; min-height: 0; align-self: stretch; container-type: size; }
+  .susto__ceu { background: radial-gradient(90% 60% at 60% 80%, rgb(255 168 52 / 0.5), rgb(255 120 20 / 0.16) 46%, transparent 72%); }
+}
+html:not(.js) .susto__palco, .reduzido .susto__palco { min-height: auto; padding-top: var(--folga); padding-bottom: var(--folga); }
+@media (max-width: 900px) { html:not(.js) .susto__arte, .reduzido .susto__arte { container-type: normal; height: 420px; --u: 0.7px; } }
