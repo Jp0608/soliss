@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Soliss Engenharia &amp; Projetos · Serra-ES</title>
+  <meta name="description" content="Soliss Engenharia &amp; Projetos, de Serra-ES: energia solar, projetos elétricos, laudos, SPDA, limpeza de módulos e carregador de carro elétrico na Grande Vitória. Orçamento sem compromisso pelo WhatsApp.">
+  <meta name="theme-color" content="#1c0806">
+  <link rel="icon" href="./marca.svg" type="image/svg+xml">
+  <!-- primeira pintura: o fundo escuro do site e da abertura já no <head>, e a folha do site em <link> (segura a pintura
+       até chegar), nunca pelo JS. A abertura só cobre a
+       página com o JS no ar (classe .js); se ele não subir em 4 s, a trava cai e a página aparece inteira. -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('reduzido');
+      if (matchMedia('(hover: none)').matches) d.classList.add('toque');
+      setTimeout(function () { if (!window.__patchVivo) { d.classList.remove('js'); d.classList.add('assentou'); } }, 4000);
+    })();
+  </script>
+  <style>html{color:#fff3ea;background:#1c0806}body{margin:0}html:not(.assentou) *,html:not(.assentou) :before,html:not(.assentou) :after{transition:none!important}.carregando{display:none}.js .carregando{z-index:300;background:#1c0806;place-items:center;display:grid;position:fixed;inset:0}</style>
+  <script type="module" crossorigin src="./assets/index-Cw9VMcAE.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-tdiNLb-_.css">
+</head>
+<body>
+  <a class="pular" href="#frases">Pular para o conteúdo</a>
+
+    <!-- ícones de traço (24 × 24), usados com <svg class="icone"><use href="#i-..."/></svg> nas pílulas, no filtro dos
+       consertos e nos selos dos preços; a cor vem do currentColor -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-tela" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.6"/><path d="M9.6 7.2 12 10l-1.6 2.3 2.9 3.4"/></symbol>
+    <symbol id="i-bateria" viewBox="0 0 24 24"><rect x="2.5" y="7" width="17" height="10" rx="2.6"/><path d="M21.5 10.4v3.2M11.8 9.2l-2.2 3.1h3l-2.1 3"/></symbol>
+    <symbol id="i-conector" viewBox="0 0 24 24"><path d="M8.5 3v3.5M15.5 3v3.5"/><path d="M6 6.5h12v3.8a6 6 0 0 1-12 0z"/><path d="M12 16.3v4.7"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="9" cy="9" r="2.5"/><circle cx="9" cy="15.6" r="2"/><circle cx="15.6" cy="12.3" r="2"/></symbol>
+    <symbol id="i-tampa" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.6"/><rect x="8.4" y="5" width="4.6" height="4.6" rx="1.3"/></symbol>
+    <symbol id="i-som" viewBox="0 0 24 24"><path d="M4 9.4h3.2l4.6-4v13.2l-4.6-4H4z"/><path d="M15.4 9.2a4 4 0 0 1 0 5.6M18 6.6a7.6 7.6 0 0 1 0 10.8"/></symbol>
+    <symbol id="i-microfone" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.6 11a6.4 6.4 0 0 0 12.8 0M12 17.4V21M8.6 21h6.8"/></symbol>
+    <symbol id="i-botoes" viewBox="0 0 24 24"><rect x="5.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M20 6.5v3M20 12v4.5"/></symbol>
+    <symbol id="i-placa" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.6"/><rect x="9.6" y="9.6" width="4.8" height="4.8" rx=".8"/><path d="M9 3v3M12 3v3M15 3v3M9 18v3M12 18v3M15 18v3M3 9h3M3 12h3M3 15h3M18 9h3M18 12h3M18 15h3"/></symbol>
+    <symbol id="i-agua" viewBox="0 0 24 24"><path d="M12 3s6 6.2 6 10.6a6 6 0 0 1-12 0C6 9.2 12 3 12 3z"/><path d="M9.4 14.2a2.6 2.6 0 0 0 2.6 2.6"/></symbol>
+    <symbol id="i-digital" viewBox="0 0 24 24"><path d="M6.6 18.6c1-1.8 1.5-4 1.5-6.6a3.9 3.9 0 0 1 7.8 0c0 1.4-.1 2.7-.4 4M12 12c0 3-.7 5.6-2 8"/><path d="M4.5 14.6c.3-.8.5-1.7.5-2.6a7 7 0 0 1 14 0c0 2.6-.4 5-1.2 7M15.2 20c.3-.9.6-1.8.8-2.8"/></symbol>
+    <symbol id="i-sistema" viewBox="0 0 24 24"><path d="M19.4 12a7.4 7.4 0 0 1-12.9 5M4.6 12a7.4 7.4 0 0 1 12.9-5"/><path d="M17.6 3.6v3.6H14M6.4 20.4v-3.6H10"/></symbol>
+    <symbol id="i-nuvem" viewBox="0 0 24 24"><path d="M7 18.5h10.4a4 4 0 0 0 .6-7.9A6 6 0 0 0 6.6 9.1 4.7 4.7 0 0 0 7 18.5z"/><path d="M12 16v-5.4M9.7 12.6 12 10.3l2.3 2.3"/></symbol>
+    <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3l7 3v5.6c0 4.4-3 8-7 9.4-4-1.4-7-5-7-9.4V6z"/><path d="M9 12l2.1 2.1L15 10.2"/></symbol>
+    <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.1 2"/></symbol>
+    <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 20.5 20.5"/></symbol>
+    <symbol id="i-estrela" viewBox="0 0 24 24"><path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.6l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></symbol>
+    <symbol id="i-seta" viewBox="0 0 24 24"><path d="M5 12h13m-5-6 6 6-6 6"/></symbol>
+    <symbol id="i-sobe" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+    <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></symbol>
+    <symbol id="i-painel" viewBox="0 0 24 24"><path d="M5.2 5h13.6l2.4 11H2.8z"/><path d="M4 10.4h16M9 5 7.8 16M15 5l1.2 11M12 16v3.5M8.5 19.5h7"/></symbol>
+    <symbol id="i-casa" viewBox="0 0 24 24"><path d="M3.5 11 12 3.8l8.5 7.2"/><path d="M5.8 9.6V20h12.4V9.6"/><path d="M10 20v-5.4h4V20"/></symbol>
+    <symbol id="i-loja" viewBox="0 0 24 24"><path d="M4.4 11.6V20h15.2v-8.4"/><path d="M3 9.2 4.6 4h14.8L21 9.2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M9.8 20v-4.6h4.4V20"/></symbol>
+    <symbol id="i-fabrica" viewBox="0 0 24 24"><path d="M3 20V9.5l5.5 3.6V9.5l5.5 3.6V4.5h4.5V20z"/><path d="M7 16.5h2M12 16.5h2"/></symbol>
+    <symbol id="i-campo" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 13c0-4 2.6-6.6 7.5-6.8.2 4.8-2.6 7.6-7.5 6.8z"/><path d="M12 16.4c0-3-2-5-5.8-5.2-.2 3.6 2 5.8 5.8 5.2z"/></symbol>
+    <symbol id="i-raio" viewBox="0 0 24 24"><path d="M13 2.8 5.5 13.4h5.3L10 21.2l8.5-11.4h-5.6z"/></symbol>
+    <symbol id="i-moeda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M14.8 9.4c-.5-1-1.5-1.5-2.8-1.5-1.6 0-2.8.8-2.8 2 0 2.9 5.8 1.3 5.8 4.3 0 1.300-1.300 2.100-3 2.100-1.400 0-2.500-.600-3-1.700M12 6.200v1.700M12 16.300V18"/></symbol>
+    <symbol id="i-chuva" viewBox="0 0 24 24"><path d="M7 15.500h10.400a4 4 0 0 0 .600-7.900A6 6 0 0 0 6.600 6.100 4.700 4.700 0 0 0 7 15.500z"/><path d="M8.600 18.400l-.800 2.300M12.500 18.400l-.800 2.300M16.400 18.400l-.800 2.300"/></symbol>
+    <symbol id="i-lua" viewBox="0 0 24 24"><path d="M19.500 14.200A8 8 0 1 1 9.800 4.500a6.400 6.400 0 0 0 9.700 9.700z"/></symbol>
+    <symbol id="i-celular" viewBox="0 0 24 24"><rect x="6.500" y="2.500" width="11" height="19" rx="2.600"/><path d="M9.600 15.600v-2.400M12 15.600V9.400M14.400 15.600v-4.200"/></symbol>
+    <symbol id="i-silencio" viewBox="0 0 24 24"><path d="M4 9.400h3.200l4.600-4v13.200l-4.600-4H4z"/><path d="M15.600 9.600l4.600 4.800M20.200 9.600l-4.600 4.800"/></symbol>
+    <symbol id="i-valor" viewBox="0 0 24 24"><path d="M3.500 17.500 9.500 11l3.600 3.600 7.400-8"/><path d="M15.400 6.600h5.100v5.100"/></symbol>
+    <symbol id="i-chave" viewBox="0 0 24 24"><path d="M14.600 6.200a4.200 4.200 0 0 0-5.400 5.400L3.600 17.200a1.600 1.600 0 0 0 0 2.300l.900.900a1.600 1.600 0 0 0 2.300 0l5.600-5.600a4.200 4.200 0 0 0 5.400-5.400l-2.700 2.700-2.600-.600-.600-2.600z"/></symbol>
+    <symbol id="i-inversor" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.600"/><path d="M8.600 8.800c1.200-1.600 2.200-1.600 3.400 0s2.200 1.600 3.400 0M9 16.800h6M9 13.800h6"/></symbol>
+    <symbol id="i-telhado" viewBox="0 0 24 24"><path d="M2.800 12.500 12 5l9.200 7.500"/><path d="M5.600 10.400V20h12.800v-9.600"/><path d="M9 20v-4.500h6V20"/><path d="M9.200 12.400h5.600"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s6.500-6 6.500-11a6.500 6.500 0 0 0-13 0c0 5 6.500 11 6.500 11z"/><circle cx="12" cy="10" r="2.400"/></symbol>
+    <symbol id="i-insta" viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.800"/><path d="M17 7h.010"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4.6 19.4 5.7 15.6A8 8 0 1 1 8.6 18.5z"/><path d="M8.6 12h.01M12 12h.01M15.4 12h.01"/></symbol>
+  </svg>
+
+
+    <!-- abertura: no escuro, só o nome "SOLISS" (o primeiro S em laranja) com o sol do logo atrás dele. Ele aparece,
+       o fio embaixo acompanha o download de verdade (motion/carregando.js) e, com tudo na mão, o nome esmaece; o sol vai
+       para o meio da tela e abre num clarão que vira o claro do hero. Aí o hero monta. -->
+  <div class="carregando" data-carregando aria-hidden="true">
+    <div class="carregando__marca">
+      <p class="carregando__nome" data-abre-nome><span class="carregando__a"><svg class="carregando__sol" viewBox="0 0 40 40" data-abre-sol><circle cx="20" cy="20" r="9" fill="currentColor"/><path d="M20 3v4.5M20 32.5V37M3 20h4.5M32.5 20H37M8 8l3.2 3.2M28.8 28.8 32 32M8 32l3.2-3.2M28.8 11.2 32 8" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg><span class="carregando__letra carregando__quatro">S</span></span><span class="carregando__letra">O</span><span class="carregando__letra">L</span><span class="carregando__letra">I</span><span class="carregando__letra">S</span><span class="carregando__letra">S</span></p>
+      <span class="carregando__fio" data-abre-fio><i></i></span>
+    </div>
+    <span class="carregando__disco" data-abre-disco></span>
+  </div>
+
+
+    <!-- topo: fundo chapado na cor da seção que passa embaixo (motion/topo.js), o fio de baixo, a marca (o "S" laranja
+       com o sol do logo atrás dele e "OLISS"), a fita "Chama no zap" (passa do fio e cobre ele; no hover o texto sai
+       e o mascote sobe lá de dentro) e o menu -->
+  <header class="topo" data-topo data-cor="escuro">
+    <a class="marca" href="#topo" aria-label="Soliss Engenharia e Projetos, voltar ao início">
+      <span class="marca__nome" aria-hidden="true"><span class="marca__a"><svg class="marca__sol" viewBox="0 0 40 40"><circle cx="20" cy="20" r="9" fill="currentColor"/><path d="M20 3v4.5M20 32.5V37M3 20h4.5M32.5 20H37M8 8l3.2 3.2M28.8 28.8 32 32M8 32l3.2-3.2M28.8 11.2 32 8" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>S</span>OLISS</span>
+    </a>
+
+    <div class="topo__acoes">
+      <a class="fita" href="#orcamento">
+        <span class="fita__texto" aria-hidden="true">Chama<br><span class="fita__no">no</span><br>zap</span>
+        <span class="so-leitor">Chama no zap: orçamento pelo WhatsApp da Soliss</span>
+        <span class="fita__patch" aria-hidden="true">
+          <img src="./media/mascote-oi-240.webp" alt="" width="240" height="314">
+          <svg class="fita__cara" viewBox="0 0 100 190">
+            <path d="M20 82 Q31 64 42 82M58 82 Q69 64 80 82" fill="none" stroke="#fff6e6" stroke-width="6" stroke-linecap="round"/>
+            <path d="M32 102 Q50 110 68 99 Q66 128 50 130 Q34 129 32 102Z" fill="#fff6e6"/>
+          </svg>
+        </span>
+      </a>
+      <button class="topo__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu-abre>
+        <span class="so-leitor">Abrir o menu</span>
+        <span class="topo__traco" aria-hidden="true"></span>
+        <span class="topo__traco topo__traco--meio" aria-hidden="true"></span>
+        <span class="topo__traco" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden data-menu>
+    <nav class="menu__links" aria-label="Seções">
+      <a href="#frases" data-menu-link>A Soliss</a>
+      <a href="#susto" data-menu-link>O susto</a>
+      <a href="#consertos" data-menu-link>Como funciona</a>
+      <a href="#entregues" data-menu-link>Entregues</a>
+      <a href="#servicos" data-menu-link>Serviços</a>
+      <a href="#orcamento" data-menu-link>Orçamento</a>
+    </nav>
+    <div class="menu__pe">
+      <p>Soliss Engenharia &amp; Projetos · Serra-ES<br>Orçamento sem compromisso, pelo WhatsApp.</p>
+      <a class="botao botao--cheio" href="https://wa.me/5527997951244?text=Oi%2C%20Soliss!%20Quero%20um%20or%C3%A7amento%20de%20energia%20solar." target="_blank" rel="noopener" data-menu-link>Orçamento no zap <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+  </div>
+
+
+  <main>
+        <!-- hero: claro (off-white e bege, com o sol), o título em duas linhas com "muito menor" em serifa (a frase é de um
+         post da Soliss), e a casa de dois andares com os painéis no telhado como peça principal. A casa não é uma imagem
+         parada: o motion/casa.js desenha ela em WebGL por cima do <img>. Em volta, quatro peças de interface que flutuam
+         cada uma no seu tempo (motion/hero.js), só com frase que a Soliss publicou (o "até 95%" é a frase dela, com a
+         fonte escrita na peça): nada de prazo, parcela ou preço. O palco fica preso: o texto sobe com a rolagem e depois
+         a cena inteira (.hero__cena) vira o cartão da casa no começo das frases (motion/passagem.js). -->
+    <section class="hero" id="topo" data-hero data-nav="transparente">
+      <div class="hero__palco" data-palco>
+        <div class="hero__cena" data-cena>
+          <!-- o céu: o clarão do sol, os raios que giram devagar, a luz que segue o mouse e o grão -->
+          <div class="hero__ceu" aria-hidden="true" data-abre-ceu>
+            <span class="hero__sol"></span>
+            <span class="hero__raios"></span>
+            <span class="hero__luz"></span>
+            <span class="hero__grao"></span>
+          </div>
+
+          <div class="hero__miolo" data-hero-texto>
+            <p class="hero__selo" data-abre-selo><span class="hero__selo-sol" aria-hidden="true"></span>Engenharia &amp; Projetos · Serra-ES</p>
+            <h1 class="hero__titulo" aria-label="Sua conta de luz pode ser muito menor" data-abre-titulo>
+              <span class="hero__linha" aria-hidden="true"><span class="palavra"><span>Sua</span></span> <span class="palavra"><span>conta</span></span> <span class="palavra"><span>de</span></span> <span class="palavra"><span>luz</span></span></span>
+              <span class="hero__linha" aria-hidden="true"><span class="palavra"><span>pode</span></span> <span class="palavra"><span>ser</span></span> <span class="palavra hero__serifa"><span>muito</span></span> <span class="palavra hero__serifa"><span>menor</span></span></span>
+            </h1>
+            <p class="hero__sub" data-abre-sub>Energia solar e projetos elétricos na Grande Vitória. Mande sua conta de luz no WhatsApp e receba o orçamento, sem compromisso.</p>
+            <div class="hero__acoes" data-abre-acoes>
+              <a class="botao botao--cheio botao--grande hero__zap" href="https://wa.me/5527997951244?text=Oi%2C%20Soliss!%20Quero%20um%20or%C3%A7amento%20de%20energia%20solar." target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-zap"/></svg>Orçamento no zap</a>
+              <a class="botao botao--vazado botao--grande" href="#consertos">Como funciona</a>
+            </div>
+          </div>
+          <!-- o fundo do topo: o texto passa por baixo dela; é da cena e vira cartão com ela -->
+          <div class="hero__faixa" aria-hidden="true"></div>
+
+          <!-- a casa: a peça que a passagem leva até o cartão. As peças de interface ficam presas na caixa dela -->
+          <figure class="hero__casa" data-mascote data-casa>
+            <div class="casa__corpo" data-abre-casa>
+              <span class="casa__chao" aria-hidden="true"></span>
+              <img class="casa__foto" src="./media/casa-hero.webp" srcset="media/casa-hero-900.webp 900w, media/casa-hero.webp 1840w" sizes="(max-width: 760px) 118vw, 60vw" width="1840" height="1128" alt="Uma casa moderna de dois andares com painéis solares no telhado, as janelas acesas e um jardim na frente" fetchpriority="high">
+              <canvas class="casa__tela" data-casa-tela aria-hidden="true"></canvas>
+              <span class="casa__pulso" aria-hidden="true"></span>
+            </div>
+
+            <!-- as peças de interface: uma caixa só (some inteira quando a cena fecha), cada peça com a sua profundidade -->
+            <div class="hero__huds" data-huds>
+            <div class="hud hud--vida" data-hud="vida" data-prof="1.5">
+              <div class="hud__par"><div class="hud__boia"><div class="hud__cartao">
+                <svg class="hud__anel" viewBox="0 0 64 64" aria-hidden="true">
+                  <circle class="hud__anel-fundo" cx="32" cy="32" r="27"/>
+                  <circle class="hud__anel-luz" cx="32" cy="32" r="27" pathLength="100" data-hud-anel/>
+                </svg>
+                <p class="hud__numero" aria-hidden="true"><span data-hud-conta="95">95</span><i>%</i></p>
+                <p class="hud__texto">“Reduza a conta de luz<br>em <b>até 95%</b>”, diz a Soliss</p>
+              </div></div></div>
+            </div>
+
+            <div class="hud hud--conta" data-hud="conta" data-prof="0.8">
+              <div class="hud__par"><div class="hud__boia"><div class="hud__cartao">
+                <p class="hud__rotulo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Conta de luz</p>
+                <div class="hud__barras" aria-hidden="true" data-hud-barras>
+                  <i style="--h: 100%"></i><i style="--h: 92%"></i><i style="--h: 96%"></i><i class="sol" style="--h: 52%"></i><i class="sol" style="--h: 34%"></i><i class="sol" style="--h: 24%"></i>
+                </div>
+                <p class="hud__texto">Energia solar<br>é investimento</p>
+              </div></div></div>
+            </div>
+
+            <div class="hud hud--geracao" data-hud="geracao" data-prof="1.1">
+              <div class="hud__par"><div class="hud__boia"><div class="hud__cartao">
+                <p class="hud__rotulo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>Do sol à tomada</p>
+                <!-- o sol do arco é uma peça de HTML por cima do desenho: anda só por transformação (para os lados num
+                     passo, para cima e para baixo em outro), sem redesenhar o SVG a cada quadro -->
+                <div class="hud__arco" aria-hidden="true">
+                  <svg viewBox="0 0 160 70">
+                    <path class="hud__arco-chao" d="M4 62h152"/>
+                    <path class="hud__arco-area" d="M10 62 Q80 -34 150 62Z"/>
+                    <path class="hud__arco-linha" d="M10 62 Q80 -34 150 62" pathLength="100" data-hud-arco/>
+                  </svg>
+                  <span class="hud__arco-sol"><i><b></b></i></span>
+                </div>
+                <p class="hud__texto">O painel gera em silêncio,<br>do nascer ao pôr do sol</p>
+              </div></div></div>
+            </div>
+
+            <a class="hud hud--zap" href="https://wa.me/5527997951244?text=Oi%2C%20Soliss!%20Quero%20um%20or%C3%A7amento%20de%20energia%20solar." target="_blank" rel="noopener" data-hud="zap" data-prof="1.9">
+              <span class="hud__par"><span class="hud__boia"><span class="hud__cartao">
+                <span class="hud__zap" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.2a8.7 8.7 0 0 0-7.5 13.2L3.4 20.8l4.5-1.1A8.7 8.7 0 1 0 12 3.2Z"/><path d="M9 8.4c.3 2.9 2.4 5.6 5.6 6.6l1.3-1.5-2-1-.9.9c-1-.5-1.9-1.4-2.4-2.4l.9-.9-1-2z"/></svg></span>
+                <span class="hud__texto"><b>Orçamento sem <wbr>compromisso</b><br><span class="hud__so-largo">direto pelo WhatsApp</span></span>
+                <svg class="hud__seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+              </span></span></span>
+            </a>
+            </div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+
+        <!-- frases (a seção ainda se chama "numeros" no código): a abertura fica presa enquanto o hero vira o cartão da casa
+         (o lugar dele é o .numeros__cartao, vazio: o cartão de verdade é a cena do hero, motion/passagem.js), e o título
+         (a frase da Soliss, "Mais que projetos, construímos confiança") sobe do pé da tela colado na borda de baixo do
+         cartão. Depois, cartões escuros, brancos e um vermelho em duas fileiras desencontradas, e o mascote de frente
+         espia do cartão branco, com a cara viva (motion/rosto.js). Tudo aqui é o que a Soliss publicou no Instagram; o
+         "até 95%" aparece como frase dela, com a fonte, e não como promessa do site. -->
+    <section class="numeros secao" id="frases" aria-labelledby="frases-titulo" data-nav="marca">
+      <div class="numeros__trilho" data-numeros-trilho>
+        <div class="numeros__palco">
+          <div class="numeros__cartao" data-numeros-cartao></div>
+          <h2 class="titulo-2 numeros__titulo" id="frases-titulo" data-numeros-titulo>
+            <span class="linha"><span>Mais que projetos,</span></span>
+            <span class="linha"><span class="cor">construímos</span></span>
+            <span class="linha"><span class="cor">confiança.</span></span>
+          </h2>
+        </div>
+      </div>
+      <div class="miolo">
+        <div class="bento">
+          <article class="bento__item bento__item--escuro bento__item--consertos" data-entra="suave">
+            <p class="bento__numero">Até 95<span class="cor">%</span></p>
+            <p class="bento__texto">“Reduza sua conta de luz em até 95% com a energia solar.” A frase é da Soliss, num post dela. Quanto dá na sua conta, quem diz é o orçamento. E o sol abastece tudo o que liga na tomada:</p>
+            <ul class="bento__modelos" aria-label="O que a energia solar abastece">
+              <li>Geladeira</li><li>Chuveiro</li><li>Ar-condicionado</li>
+              <li>Iluminação</li><li>Televisão</li><li>Lava-roupas</li>
+              <li>Computador</li><li>Freezer</li><li>Micro-ondas</li>
+              <li>Ventilador</li><li>Portão</li><li>Bomba d'água</li>
+              <li>Forno</li><li>Carregadores</li><li>Carro elétrico</li>
+            </ul>
+          </article>
+
+          <article class="bento__item bento__item--escuro bento__item--nota" data-entra="suave">
+            <p class="bento__numero">4 <span class="cor">ganhos</span></p>
+            <p class="bento__texto">da energia solar, como a Soliss lista nos posts: economia, sustentabilidade, valorização do imóvel e segurança</p>
+            <ul class="bento__zeros" aria-hidden="true">
+              <li><svg class="icone"><use href="#i-moeda"/></svg></li>
+              <li><svg class="icone"><use href="#i-campo"/></svg></li>
+              <li><svg class="icone"><use href="#i-casa"/></svg></li>
+              <li><svg class="icone"><use href="#i-escudo"/></svg></li>
+            </ul>
+          </article>
+
+          <article class="bento__item bento__item--claro bento__item--garantia" data-entra="suave">
+            <p class="bento__numero">1 <span class="cor">foto</span></p>
+            <p class="bento__texto">da conta de luz no zap, e a Soliss monta o seu orçamento. Sem compromisso.</p>
+            <figure class="mascote bento__mascote" data-mascote-frente aria-hidden="true">
+              <div class="mascote__corpo">
+                <img src="./media/mascote-frente-520.webp" srcset="media/mascote-frente-520.webp 520w, media/mascote-frente.webp 900w" sizes="(max-width: 760px) 40vw, 180px" width="900" height="1178" alt="" loading="lazy">
+                <div class="rosto" data-rosto aria-hidden="true"></div>
+              </div>
+            </figure>
+          </article>
+
+          <article class="bento__item bento__item--claro bento__item--tempo" data-entra="suave">
+            <img class="bento__adesivo" src="./media/adesivo-sol.webp" alt="" width="360" height="360" loading="lazy">
+            <p class="bento__numero">Com <span class="cor">ART</span></p>
+            <p class="bento__texto">Projeto com responsabilidade técnica, nas normas da ABNT e da concessionária</p>
+          </article>
+
+          <article class="bento__item bento__item--funda bento__item--time" data-entra="suave">
+            <p class="bento__numero">Grande Vitória</p>
+            <div class="bento__pe">
+              <p class="bento__texto">Serra, Vitória, Vila Velha, Cariacica, Viana e Fundão. As obras entregues ficam no Instagram</p>
+              <a class="bento__insta" href="https://www.instagram.com/soliss.eng/" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-insta"/></svg>@soliss.eng</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+
+        <!-- capítulo 1, o susto do mês: a seção que prende a rolagem e conta a história em quatro frases. Presos à rolagem
+         só a forma (a conta de luz em HTML, as barras do consumo, o sol que nasce, o céu que esquenta); as frases entram
+         por marco (motion/susto.js). Nada aqui tem valor, cifra ou porcentagem: as barras e o total são desenho. Sem JS
+         ou com movimento reduzido, a seção fica solta, com as quatro frases em fila e a conta no estado final. -->
+    <section class="susto" id="susto" aria-labelledby="susto-titulo" data-nav="escuro">
+      <div class="susto__palco">
+        <i class="susto__ceu" aria-hidden="true"></i>
+        <div class="susto__texto">
+          <p class="capitulo"><span>Capítulo 1</span> O susto do mês</p>
+          <h2 class="sr" id="susto-titulo">O susto do mês</h2>
+          <div class="susto__frases" data-frases>
+            <p class="susto__frase"><span class="linha"><span>Todo mês</span></span><span class="linha"><span>ela <em>chega</em>.</span></span></p>
+            <p class="susto__frase"><span class="linha"><span>E leva um</span></span><span class="linha"><span><em>pedaço</em> do que</span></span><span class="linha"><span>é seu.</span></span></p>
+            <p class="susto__frase"><span class="linha"><span>Enquanto isso,</span></span><span class="linha"><span>o <em>sol</em> bate no</span></span><span class="linha"><span>seu telhado.</span></span><span class="linha"><span><small>De graça, todo dia.</small></span></span></p>
+            <p class="susto__frase"><span class="linha"><span>E se o sol</span></span><span class="linha"><span>ajudasse a</span></span><span class="linha"><span><em>pagar a conta</em>?</span></span></p>
+          </div>
+          <div class="susto__fim" data-susto-fim>
+            <a class="botao botao--marca botao--grande" href="#consertos">Ver como funciona<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v13m-6-5 6 6 6-6"/></svg></a>
+          </div>
+          <ol class="susto__pontos" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+        </div>
+
+        <div class="susto__arte" aria-hidden="true">
+          <i class="susto__sol"></i>
+          <div class="susto__conta" data-conta>
+            <div class="susto__topo">
+              <span class="susto__raio"><svg viewBox="0 0 24 24"><use href="#i-raio"/></svg></span>
+              <span class="susto__nome">Conta de<br>energia</span>
+              <span class="susto__linhas"><i></i><i></i><i></i></span>
+            </div>
+            <p class="susto__legenda">Consumo do mês</p>
+            <div class="susto__barras">
+              <span style="--h:.52"><i></i><i></i></span><span style="--h:.64"><i></i><i></i></span><span style="--h:.58"><i></i><i></i></span><span style="--h:.76"><i></i><i></i></span>
+              <span style="--h:.7"><i></i><i></i></span><span style="--h:.86"><i></i><i></i></span><span style="--h:.8"><i></i><i></i></span><span style="--h:1"><i></i><i></i></span>
+            </div>
+            <div class="susto__total">
+              <span>Total a pagar</span>
+              <b><em>R$</em><i class="susto__valor"><i></i><i></i></i></b>
+            </div>
+            <i class="susto__barcode"></i>
+            <span class="susto__carimbo" data-carimbo>Chegou</span>
+          </div>
+          <span class="susto__selo" data-selo><svg viewBox="0 0 24 24"><use href="#i-sol"/></svg>Energia<br>do sol</span>
+          <span class="susto__moedas" data-moedas><i></i><i></i><i></i><i></i></span>
+        </div>
+      </div>
+    </section>
+
+
+        <!-- como funciona (a seção ainda se chama "consertos" no código): os quatro passos (a conta de luz, o orçamento e o
+         projeto, a instalação e os créditos) num palco só. Nada prende a rolagem: quem escolhe o passo é a pessoa, pelas
+         abas numeradas, pelas setas, pelo teclado ou arrastando o cartão para o lado (motion/consertos.js). Cada cartão
+         tem a sua arte: a conta é uma polaroide presa com fita num laranja de sol, o orçamento é uma folha quadriculada
+         com carimbo, a instalação é a noite azul com a grade dos painéis, e os créditos são um palco vermelho com o
+         letreiro correndo. Em cada um, a cena 3D (fonte/render/casa.mjs) vira em ladrilhos do antes para o depois quando
+         o cartão assenta; os dois botões viram de novo na mão.
+         São ilustrações, não fotos de obra da Soliss (as fotos de verdade estão em "Entregues"); nenhuma tem valor,
+         cifra, prazo ou número. -->
+    <section class="consertos secao" id="consertos" aria-labelledby="consertos-titulo" data-nav="escuro" data-cena>
+      <div class="miolo">
+        <p class="capitulo" data-entra="suave"><span>Capítulo 2</span> O caminho</p>
+        <h2 class="titulo-2" id="consertos-titulo" data-entra>
+          <span class="linha"><span>Como funciona</span></span>
+          <span class="linha"><span class="cor">na prática</span></span>
+        </h2>
+        <div class="passos" role="tablist" aria-label="Os quatro passos" data-passos data-entra="suave">
+          <button class="passo is-ativo" type="button" role="tab" id="aba-conta" aria-controls="passo-conta" aria-selected="true" tabindex="0" data-passo="0">
+            <span class="passo__n">01</span><span class="passo__nome">Conta</span><i class="passo__fio" aria-hidden="true"></i>
+          </button>
+          <button class="passo" type="button" role="tab" id="aba-orcamento" aria-controls="passo-orcamento" aria-selected="false" tabindex="-1" data-passo="1">
+            <span class="passo__n">02</span><span class="passo__nome">Orçamento</span><i class="passo__fio" aria-hidden="true"></i>
+          </button>
+          <button class="passo" type="button" role="tab" id="aba-instalacao" aria-controls="passo-instalacao" aria-selected="false" tabindex="-1" data-passo="2">
+            <span class="passo__n">03</span><span class="passo__nome">Instalação</span><i class="passo__fio" aria-hidden="true"></i>
+          </button>
+          <button class="passo" type="button" role="tab" id="aba-creditos" aria-controls="passo-creditos" aria-selected="false" tabindex="-1" data-passo="3">
+            <span class="passo__n">04</span><span class="passo__nome">Créditos</span><i class="passo__fio" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="casos" data-casos>
+          <div class="caso caso--conta" data-tipo="conta" id="passo-conta" role="tabpanel" aria-labelledby="aba-conta">
+            <article class="caso__cartao" aria-labelledby="caso-conta">
+              <span class="caso__numero" aria-hidden="true">01</span>
+              <div class="caso__texto">
+                <p class="caso__rotulo">Passo 1 · a conta</p>
+                <h3 class="caso__titulo" id="caso-conta">Mande a <em>conta</em> de luz</h3>
+                <p class="caso__resumo">Uma foto da sua conta de luz pelo WhatsApp já basta para começar. É por ela que a Soliss entende o seu consumo.</p>
+                <ul class="caso__dados">
+                  <li><svg class="icone" aria-hidden="true"><use href="#i-celular"/></svg>Só precisa de uma foto</li>
+                  <li><svg class="icone" aria-hidden="true"><use href="#i-zap"/></svg>Pelo WhatsApp</li>
+                </ul>
+                <a class="botao botao--cheio caso__botao" href="https://wa.me/5527997951244" target="_blank" rel="noopener">Mandar a conta <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-seta"/></svg></a>
+              </div>
+              <div class="caso__arte">
+              <span class="caso__fita" aria-hidden="true"></span>
+              <div class="caso__foto" data-ladrilhos data-antes="/media/conserto-conta-antes" data-depois="/media/conserto-conta-depois">
+                <img class="caso__img" src="./media/conserto-conta-antes-720.webp" srcset="media/conserto-conta-antes-720.webp 720w, media/conserto-conta-antes-1080.webp 1080w" sizes="(max-width: 760px) 90vw, 560px" width="1080" height="720" alt="Ilustração 3D: uma conta de luz em pé, com as barras de consumo subindo, e uma casinha ainda sem painéis ao fundo; depois, a mesma cena com um celular mostrando a foto da conta numa conversa e um balão verde com um visto." loading="lazy">
+                <!-- vivo: o clarão da foto na tela do celular e os anéis em volta do balão enviado -->
+                <div class="caso__vivo vivo-conta" aria-hidden="true" data-vivo="depois">
+                  <span class="vivo-conta__tela"><i></i></span>
+                  <span class="vivo-conta__anel"></span>
+                  <span class="vivo-conta__anel vivo-conta__anel--b"></span>
+                </div>
+                <div class="caso__troca" role="group" aria-label="Trocar a ilustração">
+                  <button type="button" aria-pressed="true" data-lado="antes">A conta</button>
+                  <button type="button" aria-pressed="false" data-lado="depois">Foto no zap</button>
+                </div>
+              </div>
+                <p class="caso__legenda" aria-hidden="true">sua conta, uma foto</p>
+              </div>
+            </article>
+          </div>
+
+          <div class="caso caso--orcamento" data-tipo="orcamento" id="passo-orcamento" role="tabpanel" aria-labelledby="aba-orcamento">
+            <article class="caso__cartao" aria-labelledby="caso-orcamento">
+              <span class="caso__numero" aria-hidden="true">02</span>
+              <div class="caso__texto">
+                <p class="caso__rotulo">Passo 2 · orçamento e projeto</p>
+                <h3 class="caso__titulo" id="caso-orcamento">Orçamento e <mark>projeto</mark></h3>
+                <p class="caso__resumo">Com a conta em mãos, a Soliss monta o orçamento para o seu consumo. Fechado, vem o projeto e a aprovação junto à concessionária.</p>
+                <ul class="caso__dados">
+                  <li><svg class="icone" aria-hidden="true"><use href="#i-escudo"/></svg>Sem compromisso</li>
+                  <li><svg class="icone" aria-hidden="true"><use href="#i-raio"/></svg>Aprovação na concessionária</li>
+                </ul>
+                <a class="botao botao--cheio caso__botao" href="#orcamento">Pedir orçamento <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-seta"/></svg></a>
+              </div>
+              <div class="caso__arte">
+              <span class="caso__carimbo" aria-hidden="true">Sem<br>compro&shy;misso</span>
+              <div class="caso__foto" data-ladrilhos data-antes="/media/conserto-orcamento-antes" data-depois="/media/conserto-orcamento-depois">
+                <img class="caso__img" src="./media/conserto-orcamento-antes-720.webp" srcset="media/conserto-orcamento-antes-720.webp 720w, media/conserto-orcamento-antes-1080.webp 1080w" sizes="(max-width: 760px) 90vw, 560px" width="1080" height="720" alt="Ilustração 3D: a conta de luz e, ao lado, o contorno tracejado de uma folha à espera; depois, no lugar do contorno, a folha do orçamento com o desenho de um telhado com painéis e um selo verde de visto." loading="lazy">
+                <!-- vivo: um brilho atravessa a folha do orçamento e o selo de visto pulsa -->
+                <div class="caso__vivo vivo-orcamento" aria-hidden="true" data-vivo="depois">
+                  <span class="vivo-orcamento__folha"><i></i></span>
+                  <span class="vivo-orcamento__anel"></span>
+                </div>
+                <div class="caso__troca" role="group" aria-label="Trocar a ilustração">
+                  <button type="button" aria-pressed="true" data-lado="antes">Sua conta</button>
+                  <button type="button" aria-pressed="false" data-lado="depois">Seu orçamento</button>
+                </div>
+              </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="caso caso--instalacao" data-tipo="instalacao" id="passo-instalacao" role="tabpanel" aria-labelledby="aba-instalacao">
+            <article class="caso__cartao" aria-labelledby="caso-instalacao">
+              <span class="caso__numero" aria-hidden="true">03</span>
+              <div class="caso__texto">
+                <p class="caso__rotulo">Passo 3 · a instalação</p>
+                <h3 class="caso__titulo" id="caso-instalacao">Painéis no <em>telhado</em></h3>
+                <p class="caso__resumo">Com o projeto aprovado, os painéis vão para o telhado e o sistema é ligado à rede, com acompanhamento técnico do início ao fim.</p>
+                <ul class="caso__dados">
+                  <li><svg class="icone" aria-hidden="true"><use href="#i-painel"/></svg>Painéis no telhado</li>
+                  <li><svg class="icone" aria-hidden="true"><use href="#i-conector"/></svg>Com ART</li>
+                </ul>
+                <a class="botao botao--cheio caso__botao" href="#orcamento">Quero no meu telhado <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-seta"/></svg></a>
+              </div>
+              <div class="caso__arte">
+              
+              <div class="caso__foto" data-ladrilhos data-antes="/media/conserto-instalacao-antes" data-depois="/media/conserto-instalacao-depois">
+                <img class="caso__img" src="./media/conserto-instalacao-antes-720.webp" srcset="media/conserto-instalacao-antes-720.webp 720w, media/conserto-instalacao-antes-1080.webp 1080w" sizes="(max-width: 760px) 90vw, 560px" width="1080" height="720" alt="Ilustração 3D: uma casinha numa ilha de gramado com o telhado vazio; depois, a mesma casa com dez painéis solares no telhado." loading="lazy">
+                <!-- vivo: o brilho que atravessa os painéis -->
+                <div class="caso__vivo vivo-instalacao" aria-hidden="true" data-vivo="depois"><i></i></div>
+                <div class="caso__troca" role="group" aria-label="Trocar a ilustração">
+                  <button type="button" aria-pressed="true" data-lado="antes">Antes</button>
+                  <button type="button" aria-pressed="false" data-lado="depois">Depois</button>
+                </div>
+              </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="caso caso--creditos" data-tipo="creditos" id="passo-creditos" role="tabpanel" aria-labelledby="aba-creditos">
+            <article class="caso__cartao" aria-labelledby="caso-creditos">
+              <span class="caso__numero" aria-hidden="true">04</span>
+              <div class="caso__letreiro" aria-hidden="true"><i><span>Sobrou, virou crédito</span><span>✦</span><span>Uso na hora</span><span>✦</span><span>A sobra volta na conta</span><span>✦</span><span>Sobrou, virou crédito</span><span>✦</span><span>Uso na hora</span><span>✦</span><span>A sobra volta na conta</span><span>✦</span></i></div>
+              <div class="caso__texto">
+                <p class="caso__rotulo">Passo 4 · os créditos</p>
+                <h3 class="caso__titulo" id="caso-creditos">Sobrou? <em>Vira crédito</em></h3>
+                <p class="caso__resumo">De dia a casa usa a energia na hora em que ela é gerada. O que sobra vai para a rede da distribuidora e volta como crédito na conta de luz.</p>
+                <ul class="caso__dados">
+                  <li><svg class="icone" aria-hidden="true"><use href="#i-raio"/></svg>Uso na hora</li>
+                  <li><svg class="icone" aria-hidden="true"><use href="#i-moeda"/></svg>A sobra vira crédito</li>
+                </ul>
+                <a class="botao botao--cheio caso__botao" href="#orcamento">Quero gerar a minha <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-seta"/></svg></a>
+              </div>
+              <div class="caso__arte">
+              
+              <div class="caso__foto" data-ladrilhos data-antes="/media/conserto-creditos-antes" data-depois="/media/conserto-creditos-depois">
+                <img class="caso__img" src="./media/conserto-creditos-antes-720.webp" srcset="media/conserto-creditos-antes-720.webp 720w, media/conserto-creditos-antes-1080.webp 1080w" sizes="(max-width: 760px) 90vw, 560px" width="1080" height="720" alt="Ilustração 3D: uma casinha com painéis, a conta de luz em pé e uma lâmpada acesa, com a energia sendo usada na hora; depois, a seta leva a sobra para a conta, que ganha um selo verde, e as moedas se empilham ao lado." loading="lazy">
+                <!-- vivo: as moedas caem da moeda do "+" nas pilhas, com o "+" subindo e o selo de crédito pulsando -->
+                <div class="caso__vivo vivo-creditos" aria-hidden="true" data-vivo="depois">
+                  <span class="vivo-creditos__anel"></span>
+                  <span class="vivo-creditos__cai vivo-creditos__cai--a"><svg class="moeda" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#ffc531"/><circle cx="20" cy="20" r="14.5" fill="none" stroke="#ffe08a" stroke-width="2.4"/><path d="M20 12v16M12 20h16" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round"/></svg></span>
+                  <span class="vivo-creditos__cai vivo-creditos__cai--b"><svg class="moeda" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#ffc531"/><circle cx="20" cy="20" r="14.5" fill="none" stroke="#ffe08a" stroke-width="2.4"/><path d="M20 12v16M12 20h16" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round"/></svg></span>
+                  <span class="vivo-creditos__cai vivo-creditos__cai--c"><svg class="moeda" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#ffc531"/><circle cx="20" cy="20" r="14.5" fill="none" stroke="#ffe08a" stroke-width="2.4"/><path d="M20 12v16M12 20h16" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round"/></svg></span>
+                  <span class="vivo-creditos__brilho vivo-creditos__brilho--a"></span>
+                  <span class="vivo-creditos__brilho vivo-creditos__brilho--b"></span>
+                  <span class="vivo-creditos__brilho vivo-creditos__brilho--c"></span>
+                  <span class="vivo-creditos__mais vivo-creditos__mais--a"><svg viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg></span>
+                  <span class="vivo-creditos__mais vivo-creditos__mais--b"><svg viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg></span>
+                  <span class="vivo-creditos__mais vivo-creditos__mais--c"><svg viewBox="0 0 20 20"><path d="M10 3v14M3 10h14" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg></span>
+                </div>
+                <div class="caso__troca" role="group" aria-label="Trocar a ilustração">
+                  <button type="button" aria-pressed="true" data-lado="antes">Usando</button>
+                  <button type="button" aria-pressed="false" data-lado="depois">Sobrando</button>
+                </div>
+              </div>
+                <span class="caso__moedas" aria-hidden="true"><i></i><i></i><i></i></span>
+              </div>
+            </article>
+          </div>
+        </div>
+        <div class="casos__nav">
+          <button class="casos__seta casos__seta--ant" type="button" aria-label="Passo anterior" data-passo-ant><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6"/></svg></button>
+          <p class="casos__conta"><b data-passo-n>1</b> de 4<span class="casos__dica"> · escolha o passo ou arraste o cartão</span></p>
+          <button class="casos__seta" type="button" aria-label="Próximo passo" data-passo-prox><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6"/></svg></button>
+        </div>
+        <!-- o prêmio: aparece quando os quatro passos já foram vistos -->
+        <div class="casos__premio" data-premio aria-live="polite">
+          <p><b>Pronto, você viu os 4 passos.</b><br>O primeiro é com você: uma foto da conta.</p>
+          <a class="botao botao--grande" href="https://wa.me/5527997951244?text=Oi%2C%20Soliss!%20Quero%20um%20or%C3%A7amento%20de%20energia%20solar.%20Vou%20mandar%20a%20foto%20da%20minha%20conta%20de%20luz." target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-zap"/></svg>Mandar a conta no zap</a>
+        </div>
+      </div>
+    </section>
+
+
+        <!-- capítulo 3, entregues: a prova. Duas fichas com os dados que a própria Soliss publicou (Santa Teresa e Itaparica,
+         em Aracruz) e uma faixa de fotos de verdade das instalações entregues, recortadas dos posts "Confira mais uma
+         instalação entregue" do Instagram, cada uma com a cidade do post. A faixa anda sozinha só com a seção perto da
+         tela (motion/entregues.js), para no hover e no foco; com movimento reduzido, vira uma fila que rola com o dedo.
+         As fotos são pequenas (saíram dos posts, 400 a 500 px): quando a Soliss mandar as originais, troque em
+         public/media/entregue-*.webp. -->
+    <section class="entregues secao" id="entregues" aria-labelledby="entregues-titulo" data-nav="escuro">
+      <div class="miolo">
+        <p class="capitulo" data-entra="suave"><span>Capítulo 3</span> A prova</p>
+        <h2 class="titulo-2" id="entregues-titulo" data-entra>
+          <span class="linha"><span>Mais uma instalação</span></span>
+          <span class="linha"><span class="cor">entregue.</span></span>
+        </h2>
+        <p class="entregues__sub" data-entra="suave">Fotos de verdade, dos posts da Soliss no Instagram, cada uma com a cidade onde o sistema foi ligado.</p>
+        <div class="fichas">
+          <article class="ficha" data-ficha>
+            <div class="ficha__foto"><img src="./media/entregue-santa-teresa.webp" width="295" height="117" alt="Painéis solares num telhado de telhas, em Santa Teresa, ES" loading="lazy"></div>
+            <div class="ficha__corpo">
+              <p class="ficha__local"><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Santa Teresa · ES</p>
+              <dl class="ficha__dados">
+                <div><dt>Módulos</dt><dd>4 × 700 Wp</dd></div>
+                <div><dt>Microinversor</dt><dd>2 kW</dd></div>
+                <div><dt>Geração média estimada</dt><dd>≈ 280 kWh/mês</dd></div>
+              </dl>
+            </div>
+            <span class="ficha__selo" aria-hidden="true">Entregue</span>
+          </article>
+          <article class="ficha" data-ficha>
+            <div class="ficha__foto"><img src="./media/entregue-aracruz.webp" width="260" height="140" alt="Painéis solares num telhado de metal, no bairro Itaparica, em Aracruz, ES" loading="lazy"></div>
+            <div class="ficha__corpo">
+              <p class="ficha__local"><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Itaparica, Aracruz · ES</p>
+              <dl class="ficha__dados">
+                <div><dt>Módulos</dt><dd>13 × 610 Wp</dd></div>
+                <div><dt>Inversor</dt><dd>6 kW</dd></div>
+                <div><dt>Potência total</dt><dd>7,93 kWp</dd></div>
+              </dl>
+            </div>
+            <span class="ficha__selo" aria-hidden="true">Entregue</span>
+          </article>
+        </div>
+      </div>
+      <div class="galeria" data-galeria>
+        <ul class="galeria__trilho" aria-label="Fotos de instalações entregues">
+          <li class="foto"><figure><img src="./media/entregue-vitoria.webp" width="492" height="268" alt="Painéis solares instalados pela Soliss em Vitória, ES" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Vitória · ES</figcaption></figure></li>
+          <li class="foto"><figure><img src="./media/entregue-vila-velha.webp" width="408" height="221" alt="Painéis solares instalados pela Soliss em Vila Velha, ES" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Vila Velha · ES</figcaption></figure></li>
+          <li class="foto"><figure><img src="./media/entregue-serra-1.webp" width="430" height="232" alt="Painéis solares instalados pela Soliss em Serra, ES" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Serra · ES</figcaption></figure></li>
+          <li class="foto"><figure><img src="./media/entregue-cariacica-1.webp" width="426" height="230" alt="Painéis solares instalados pela Soliss em Cariacica, ES" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Cariacica · ES</figcaption></figure></li>
+          <li class="foto"><figure><img src="./media/entregue-viana.webp" width="517" height="281" alt="Painéis solares instalados pela Soliss em Marcílio de Noronha, Viana, ES" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Marcílio de Noronha, Viana · ES</figcaption></figure></li>
+          <li class="foto"><figure><img src="./media/entregue-fundao.webp" width="408" height="221" alt="Painéis solares instalados pela Soliss em Fundão, ES" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Fundão · ES</figcaption></figure></li>
+          <li class="foto"><figure><img src="./media/entregue-serra-2.webp" width="492" height="267" alt="Painéis solares instalados pela Soliss em Cidade Continental, Serra, ES" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Cidade Continental, Serra · ES</figcaption></figure></li>
+          <li class="foto"><figure><img src="./media/entregue-cariacica-2.webp" width="438" height="237" alt="Painéis solares instalados pela Soliss em Cariacica, ES" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Cariacica · ES</figcaption></figure></li>
+          <li class="foto"><figure><img src="./media/entregue-serra-3.webp" width="512" height="281" alt="Painéis solares instalados pela Soliss em Serra, ES" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Serra · ES</figcaption></figure></li>
+          <li class="foto"><figure><img src="./media/entregue-cariacica-3.webp" width="490" height="268" alt="Painéis solares instalados pela Soliss em Cariacica, ES" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Cariacica · ES</figcaption></figure></li>
+          <li class="foto"><figure><img src="./media/entregue-serra-4.webp" width="440" height="238" alt="Painéis solares instalados pela Soliss em Serra, ES" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Serra · ES</figcaption></figure></li>
+          <li class="foto"><figure><img src="./media/entregue-cariacica-4.webp" width="491" height="267" alt="Painéis solares instalados pela Soliss em Cariacica, ES" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Cariacica · ES</figcaption></figure></li>
+          <li class="foto"><figure><img src="./media/entregue-serra-5.webp" width="411" height="222" alt="Painéis solares instalados pela Soliss em Serra, ES" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Serra · ES</figcaption></figure></li>
+          <li class="foto" aria-hidden="true"><figure><img src="./media/entregue-vitoria.webp" width="492" height="268" alt="" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Vitória · ES</figcaption></figure></li>
+          <li class="foto" aria-hidden="true"><figure><img src="./media/entregue-vila-velha.webp" width="408" height="221" alt="" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Vila Velha · ES</figcaption></figure></li>
+          <li class="foto" aria-hidden="true"><figure><img src="./media/entregue-serra-1.webp" width="430" height="232" alt="" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Serra · ES</figcaption></figure></li>
+          <li class="foto" aria-hidden="true"><figure><img src="./media/entregue-cariacica-1.webp" width="426" height="230" alt="" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Cariacica · ES</figcaption></figure></li>
+          <li class="foto" aria-hidden="true"><figure><img src="./media/entregue-viana.webp" width="517" height="281" alt="" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Marcílio de Noronha, Viana · ES</figcaption></figure></li>
+          <li class="foto" aria-hidden="true"><figure><img src="./media/entregue-fundao.webp" width="408" height="221" alt="" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Fundão · ES</figcaption></figure></li>
+          <li class="foto" aria-hidden="true"><figure><img src="./media/entregue-serra-2.webp" width="492" height="267" alt="" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Cidade Continental, Serra · ES</figcaption></figure></li>
+          <li class="foto" aria-hidden="true"><figure><img src="./media/entregue-cariacica-2.webp" width="438" height="237" alt="" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Cariacica · ES</figcaption></figure></li>
+          <li class="foto" aria-hidden="true"><figure><img src="./media/entregue-serra-3.webp" width="512" height="281" alt="" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Serra · ES</figcaption></figure></li>
+          <li class="foto" aria-hidden="true"><figure><img src="./media/entregue-cariacica-3.webp" width="490" height="268" alt="" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Cariacica · ES</figcaption></figure></li>
+          <li class="foto" aria-hidden="true"><figure><img src="./media/entregue-serra-4.webp" width="440" height="238" alt="" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Serra · ES</figcaption></figure></li>
+          <li class="foto" aria-hidden="true"><figure><img src="./media/entregue-cariacica-4.webp" width="491" height="267" alt="" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Cariacica · ES</figcaption></figure></li>
+          <li class="foto" aria-hidden="true"><figure><img src="./media/entregue-serra-5.webp" width="411" height="222" alt="" loading="lazy" decoding="async"><figcaption><svg class="icone" aria-hidden="true"><use href="#i-pin"/></svg>Serra · ES</figcaption></figure></li>
+        </ul>
+      </div>
+      <div class="miolo entregues__pe" data-entra="suave">
+        <a class="botao botao--marca botao--grande" href="#orcamento">Quero a minha <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-seta"/></svg></a>
+        <a class="botao botao--vazado botao--grande" href="https://www.instagram.com/soliss.eng/" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-insta"/></svg>Mais no Instagram</a>
+      </div>
+    </section>
+
+
+        <!-- serviços: o título, os serviços em pílulas (todas levam ao orçamento; as de serviço já marcam o que a pessoa
+         precisa), o mascote espiando das duas bordas com a cara viva e a faixa de palavras. Os serviços vêm da bio e dos
+         posts da Soliss no Instagram: energia solar, projetos e instalações elétricas, projeto fotovoltaico com aprovação
+         na concessionária, estudo de cargas e correção do fator de potência, SPDA, laudos e inspeções, limpeza de módulos
+         e carregador para carro elétrico (projeto conforme o Corpo de Bombeiros do ES, com ART). -->
+    <section class="servicos secao" id="servicos" aria-labelledby="servicos-titulo" data-nav="marca">
+      <figure class="mascote servicos__patch servicos__patch--e" data-espia="heroi" aria-hidden="true">
+        <div class="mascote__corpo">
+          <img src="./media/mascote-heroi-640.webp" srcset="media/mascote-heroi-640.webp 640w, media/mascote-heroi.webp 1100w" sizes="(max-width: 760px) 34vw, 300px" width="1100" height="1449" alt="" loading="lazy">
+          <div class="rosto" data-rosto aria-hidden="true"></div>
+        </div>
+      </figure>
+      <figure class="mascote servicos__patch servicos__patch--d" data-espia="oi" aria-hidden="true">
+        <div class="mascote__corpo">
+          <img src="./media/mascote-oi-560.webp" srcset="media/mascote-oi-560.webp 560w, media/mascote-oi.webp 1000w" sizes="(max-width: 760px) 32vw, 270px" width="1000" height="1307" alt="" loading="lazy">
+          <div class="rosto" data-rosto aria-hidden="true"></div>
+        </div>
+      </figure>
+
+      <div class="miolo">
+        <p class="capitulo" data-entra="suave"><span>Capítulo 4</span> A engenharia</p>
+        <h2 class="titulo-2 servicos__titulo" id="servicos-titulo" data-entra>
+          <span class="linha"><span>Do projeto</span></span>
+          <span class="linha"><span class="servicos__cor">à instalação</span></span>
+        </h2>
+        <ul class="pilulas" aria-label="O que a Soliss faz" data-entra-manual>
+          <li data-entra="suave"><a class="pilula" href="#orcamento" data-defeito="solar"><svg class="icone" aria-hidden="true"><use href="#i-sol"/></svg>Energia solar</a></li>
+          <li data-entra="suave"><a class="pilula" href="#orcamento" data-defeito="solar"><svg class="icone" aria-hidden="true"><use href="#i-painel"/></svg>Kits fotovoltaicos</a></li>
+          <li data-entra="suave"><a class="pilula" href="#orcamento" data-defeito="projeto"><svg class="icone" aria-hidden="true"><use href="#i-placa"/></svg>Projetos elétricos</a></li>
+          <li data-entra="suave"><a class="pilula" href="#orcamento" data-defeito="projeto"><svg class="icone" aria-hidden="true"><use href="#i-casa"/></svg>Instalação residencial e comercial</a></li>
+          <li data-entra="suave"><a class="pilula" href="#orcamento" data-defeito="solar"><svg class="icone" aria-hidden="true"><use href="#i-sistema"/></svg>Aprovação na concessionária</a></li>
+          <li data-entra="suave"><a class="pilula" href="#orcamento" data-defeito="projeto"><svg class="icone" aria-hidden="true"><use href="#i-valor"/></svg>Estudo de cargas</a></li>
+          <li data-entra="suave"><a class="pilula" href="#orcamento" data-defeito="projeto"><svg class="icone" aria-hidden="true"><use href="#i-raio"/></svg>Correção do fator de potência</a></li>
+          <li data-entra="suave"><a class="pilula" href="#orcamento" data-defeito="laudo"><svg class="icone" aria-hidden="true"><use href="#i-chuva"/></svg>Projetos de SPDA</a></li>
+          <li data-entra="suave"><a class="pilula" href="#orcamento" data-defeito="laudo"><svg class="icone" aria-hidden="true"><use href="#i-lupa"/></svg>Laudos e inspeções técnicas</a></li>
+          <li data-entra="suave"><a class="pilula" href="#orcamento" data-defeito="limpeza"><svg class="icone" aria-hidden="true"><use href="#i-agua"/></svg>Limpeza de módulos</a></li>
+          <li data-entra="suave"><a class="pilula" href="#orcamento" data-defeito="carregador"><svg class="icone" aria-hidden="true"><use href="#i-conector"/></svg>Carregador de carro elétrico</a></li>
+          <li data-entra="suave"><a class="pilula" href="#orcamento" data-defeito="projeto"><svg class="icone" aria-hidden="true"><use href="#i-estrela"/></svg>Emissão de ART</a></li>
+          <li data-entra="suave"><a class="pilula" href="#orcamento"><svg class="icone" aria-hidden="true"><use href="#i-moeda"/></svg>Orçamento sem compromisso</a></li>
+        </ul>
+      </div>
+
+      <div class="marcas">
+        <p class="marcas__titulo">Soliss · mais que projetos, construímos confiança</p>
+        <p class="so-leitor">Energia solar, projetos elétricos, SPDA, laudos, limpeza de módulos e carregador de carro elétrico. Grande Vitória, Espírito Santo.</p>
+        <div class="faixa" aria-hidden="true">
+          <div class="faixa__trilho" data-faixa>
+            <span>Energia solar</span><span>Projetos elétricos</span><span>SPDA</span><span>Laudos</span><span>Carro elétrico</span><span>Grande Vitória</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+        <!-- orçamento (a chamada final): o serviço e a faixa da conta de luz em pílulas; "Mandar no zap" abre o WhatsApp da
+         Soliss com a mensagem pronta, que a prévia digita na hora (motion/orcamento.js). Aqui não aparece preço: o
+         sistema é calculado pela conta de cada um, e quem passa o valor é a Soliss. O mascote de mãos na cintura olha o
+         cursor e sorri quando as duas respostas estão marcadas. O número do WhatsApp fica no data-zap. -->
+    <section class="orcamento secao" id="orcamento" aria-labelledby="orcamento-titulo" data-nav="escuro">
+      <div class="miolo orcamento__grade">
+        <div class="orcamento__texto">
+          <p class="capitulo capitulo--esq" data-entra="suave"><span>Capítulo 5</span> A sua vez</p>
+          <h2 class="titulo-2 orcamento__titulo" id="orcamento-titulo" data-entra>
+            <span class="linha"><span class="cor">Seu orçamento</span></span>
+            <span class="linha"><span>começa aqui</span></span>
+          </h2>
+          <form class="calc" data-calc data-entra="suave" data-zap="5527997951244">
+            <fieldset class="calc__grupo">
+              <legend class="calc__pergunta">Do que você precisa?</legend>
+              <div class="calc__opcoes">
+                <label class="calc__op"><input type="radio" name="servico" value="solar"><span><svg class="icone" aria-hidden="true"><use href="#i-sol"/></svg>Energia solar</span></label>
+                <label class="calc__op"><input type="radio" name="servico" value="projeto"><span><svg class="icone" aria-hidden="true"><use href="#i-placa"/></svg>Projeto elétrico</span></label>
+                <label class="calc__op"><input type="radio" name="servico" value="limpeza"><span><svg class="icone" aria-hidden="true"><use href="#i-agua"/></svg>Limpeza de módulos</span></label>
+                <label class="calc__op"><input type="radio" name="servico" value="carregador"><span><svg class="icone" aria-hidden="true"><use href="#i-conector"/></svg>Carregador de carro elétrico</span></label>
+                <label class="calc__op"><input type="radio" name="servico" value="laudo"><span><svg class="icone" aria-hidden="true"><use href="#i-lupa"/></svg>Laudo ou SPDA</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="calc__grupo">
+              <legend class="calc__pergunta">Quanto vem na conta de luz, por mês?</legend>
+              <div class="calc__opcoes">
+                <label class="calc__op"><input type="radio" name="conta" value="ate300"><span>Até R$ 300</span></label>
+                <label class="calc__op"><input type="radio" name="conta" value="300a600"><span>R$ 300 a 600</span></label>
+                <label class="calc__op"><input type="radio" name="conta" value="600a1000"><span>R$ 600 a 1.000</span></label>
+                <label class="calc__op"><input type="radio" name="conta" value="mais1000"><span>Mais de R$ 1.000</span></label>
+                <label class="calc__op"><input type="radio" name="conta" value="naosei"><span>Não sei</span></label>
+              </div>
+            </fieldset>
+            <div class="calc__resultado" aria-live="polite" data-resultado>
+              <p class="calc__valor" data-valor>Escolha o serviço e a faixa da conta.</p>
+              <p class="calc__nota" data-nota>O orçamento é sem compromisso e sai pelo WhatsApp.</p>
+            </div>
+            <!-- a prévia: a mensagem que vai para o WhatsApp, digitada na hora em que a pessoa escolhe -->
+            <div class="previa" aria-hidden="true">
+              <p class="previa__para"><span class="previa__foto">S</span>Para: <b>Soliss Engenharia</b></p>
+              <p class="previa__balao"><span data-previa></span><i class="previa__cursor"></i><small>✓✓</small></p>
+            </div>
+            <div class="calc__acoes">
+              <a class="botao botao--cheio botao--grande" href="https://wa.me/5527997951244" target="_blank" rel="noopener" data-mandar><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-zap"/></svg>Mandar no zap</a>
+              <a class="botao botao--vazado botao--grande" href="#consertos">Como funciona</a>
+            </div>
+          </form>
+        </div>
+        <figure class="mascote orcamento__patch" data-mascote-cintura aria-hidden="true">
+          <div class="mascote__corpo">
+            <img src="./media/mascote-cintura-520.webp" srcset="media/mascote-cintura-520.webp 520w, media/mascote-cintura.webp 900w" sizes="(max-width: 760px) 56vw, 380px" width="900" height="1310" alt="" loading="lazy">
+            <div class="rosto" data-rosto aria-hidden="true"></div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+  </main>
+
+    <!-- rodapé: laranja, os links, quatro cartões (a cidade, o zap, o e-mail e o Instagram, com o mascote) e a marca
+       gigante de margem a margem. As duas metades ("SOL" e "ISS") chegam das bordas presas à rolagem e, quando se
+       encontram, o sol nasce atrás do S (motion/rodape.js).
+       Só entra aqui o que a Soliss publicou: Serra-ES, a Grande Vitória, o WhatsApp, o e-mail e o Instagram. -->
+  <footer class="rodape" data-nav="marca" data-rodape>
+    <div class="rodape__miolo">
+      <div class="rodape__topo">
+        <div class="rodape__info">
+          <p>© 2026 Soliss Engenharia &amp; Projetos. Todos os direitos reservados.<br>Serra-ES · Grande Vitória · Fala com a gente: <a class="rodape__email" href="https://wa.me/5527997951244" target="_blank" rel="noopener">(27) 99795-1244</a></p>
+          <p class="rodape__lema">Mais que projetos, construímos confiança.<br>As fotos de “Entregues” são de obras da Soliss; as demais imagens são ilustrativas.</p>
+        </div>
+        <nav class="rodape__nav" aria-label="Rodapé">
+          <ul class="rodape__links">
+            <li><a href="#frases"><svg class="icone" aria-hidden="true"><use href="#i-seta"/></svg>A Soliss</a></li>
+            <li><a href="#consertos"><svg class="icone" aria-hidden="true"><use href="#i-seta"/></svg>Como funciona</a></li>
+            <li><a href="#entregues"><svg class="icone" aria-hidden="true"><use href="#i-seta"/></svg>Entregues</a></li>
+            <li><a href="#servicos"><svg class="icone" aria-hidden="true"><use href="#i-seta"/></svg>Serviços</a></li>
+          </ul>
+          <ul class="rodape__links">
+            <li><a href="#orcamento"><svg class="icone" aria-hidden="true"><use href="#i-seta"/></svg>Orçamento</a></li>
+            <li><a href="https://wa.me/5527997951244" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-seta"/></svg>WhatsApp</a></li>
+            <li><a href="https://www.instagram.com/soliss.eng/" target="_blank" rel="noopener"><svg class="icone" aria-hidden="true"><use href="#i-seta"/></svg>Instagram</a></li>
+          </ul>
+        </nav>
+        <a class="rodape__subir" href="#topo">
+          <span class="rodape__bola" aria-hidden="true"><svg class="icone"><use href="#i-sobe"/></svg></span>
+          Voltar ao topo
+        </a>
+      </div>
+
+      <ul class="rodape__cartoes">
+        <li class="rodape__cartao rodape__cartao--escuro">
+          <p class="rodape__numero rodape__numero--hora">Serra-ES</p>
+          <p class="rodape__texto">Atendimento na Grande Vitória. Carregador de carro elétrico em todo o Espírito Santo</p>
+        </li>
+        <li class="rodape__cartao rodape__cartao--claro">
+          <p class="rodape__numero">No <span class="cor">zap</span></p>
+          <p class="rodape__texto"><a class="rodape__fone" href="https://wa.me/5527997951244" target="_blank" rel="noopener">(27) 99795-1244</a>, orçamento sem compromisso</p>
+          <ul class="rodape__pagamento" aria-label="Atalhos"><li><a href="#orcamento">Orçamento</a></li><li><a href="#servicos">Serviços</a></li><li><a href="https://wa.me/5527997951244" target="_blank" rel="noopener">Fale conosco</a></li></ul>
+        </li>
+        <li class="rodape__cartao rodape__cartao--escuro rodape__cartao--fitas">
+          <p class="rodape__numero rodape__numero--meio">E-mail</p>
+          <p class="rodape__texto rodape__texto--meio"><a class="rodape__fone" href="mailto:solissengenhariaeprojetos@gmail.com">solissengenhariae<wbr>projetos@gmail.com</a></p>
+          <span class="rodape__fita rodape__fita--a" aria-hidden="true"><span>engenharia &amp; projetos ☀ engenharia &amp; projetos ☀ engenharia &amp; projetos ☀ engenharia &amp; projetos ☀</span></span>
+          <span class="rodape__fita rodape__fita--b" aria-hidden="true"><span>engenharia &amp; projetos ☀ engenharia &amp; projetos ☀ engenharia &amp; projetos ☀ engenharia &amp; projetos ☀</span></span>
+        </li>
+        <li class="rodape__cartao rodape__cartao--claro">
+          <p class="rodape__numero">Oi<span class="cor">!</span></p>
+          <p class="rodape__texto rodape__texto--estreito">Segue a Soliss: <a class="rodape__fone" href="https://www.instagram.com/soliss.eng/" target="_blank" rel="noopener">@soliss.eng</a></p>
+          <figure class="mascote rodape__mascote" data-mascote-rodape aria-hidden="true">
+            <div class="mascote__corpo">
+              <img src="./media/mascote-frente-520.webp" width="900" height="1178" alt="" loading="lazy">
+              <div class="rosto" data-rosto aria-hidden="true"></div>
+            </div>
+          </figure>
+        </li>
+      </ul>
+    </div>
+    <p class="rodape__logo" data-logo><span class="so-leitor">Soliss</span>
+      <span class="rodape__metade" data-metade="e" aria-hidden="true"><span class="rodape__a"><svg class="rodape__sol" viewBox="0 0 40 40" data-sol><circle cx="20" cy="20" r="9" fill="currentColor"/><path d="M20 3v4.5M20 32.5V37M3 20h4.5M32.5 20H37M8 8l3.2 3.2M28.8 28.8 32 32M8 32l3.2-3.2M28.8 11.2 32 8" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>S</span>OL</span><span class="rodape__metade" data-metade="d" aria-hidden="true">ISS</span>
+    </p>
+  </footer>
+
+
+    <!-- a barra de progresso da história, fina no alto da tela, com um ponto por capítulo que acende quando ele chega
+       (motion/progresso.js) -->
+  <div class="progresso" aria-hidden="true" data-progresso><i class="progresso__fio"></i></div>
+  <!-- a barra fixa do WhatsApp: no celular, uma barra no pé da tela; no computador, uma pílula no canto de baixo.
+       Aparece depois do hero (que já tem os botões dele) e some enquanto o "Mandar no zap" do orçamento está na tela
+       (motion/zapbar.js). O link já leva a mensagem pronta. -->
+  <a class="zapbar" href="https://wa.me/5527997951244?text=Oi%2C%20Soliss!%20Quero%20um%20or%C3%A7amento%20de%20energia%20solar." target="_blank" rel="noopener" data-zapbar>
+    <span class="zapbar__icone" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-zap"/></svg></span>
+    <span class="zapbar__texto"><b>Orçamento pelo WhatsApp</b><span>sem compromisso · (27) 99795-1244</span></span>
+    <svg class="zapbar__seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+  </a>
+
+
+</body>
+</html>
